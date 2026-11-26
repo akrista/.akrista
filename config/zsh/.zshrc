@@ -133,3 +133,8 @@ fi
 
 # Grok CLI
 [ -d "$HOME/.grok/bin" ] && export PATH="$HOME/.grok/bin:$PATH"
+
+[ -d "$HOME/.gdvm/bin" ] && export PATH="$HOME/.gdvm/bin/current_godot:$HOME/.gdvm/bin:$PATH"
+command -v gdvm >/dev/null 2>&1 && command -v compdef >/dev/null 2>&1 && eval "$(gdvm completions zsh)"
+
+[ -d "$HOME/.pun/bin" ] && export PATH="$HOME/.pun/bin:$PATH"
