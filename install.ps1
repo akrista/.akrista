@@ -1254,6 +1254,36 @@ if ($Force) {
     Write-LogInfo "Force flag enabled."
 }
 
+$AllowCopy = $args -contains "--allow-copy"
+
+function Test-SymlinkSupport {
+    $probeDir = Join-Path ([IO.Path]::GetTempPath()) ("symlink-probe-" + [guid]::NewGuid().ToString("N"))
+    try {
+        New-Item -ItemType Directory -Path $probeDir -Force | Out-Null
+        $target = Join-Path $probeDir "target.txt"
+        Set-Content -LiteralPath $target -Value "probe"
+        New-Item -ItemType SymbolicLink -Path (Join-Path $probeDir "link.txt") -Value $target -ErrorAction Stop | Out-Null
+        return $true
+    } catch {
+        return $false
+    } finally {
+        Remove-Item -LiteralPath $probeDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+# This installer links your dotfiles to the repository. Without symlink rights it would silently
+# copy them and they would drift, so stop before touching anything.
+if (-not (Test-SymlinkSupport)) {
+    if ($AllowCopy) {
+        Write-LogWarning "Symlinks are not available: files will be COPIED instead of linked (--allow-copy)."
+    } else {
+        Write-LogError "Symlinks cannot be created on this machine."
+        Write-LogError "Enable Developer Mode (Settings > System > For developers) or run PowerShell as Administrator, then run this again."
+        Write-LogError "To continue anyway and accept copies that will not follow the repository, pass --allow-copy."
+        return
+    }
+}
+
 # Windows symlink helper with Junction/Copy fallback
 function Link-File {
     param (

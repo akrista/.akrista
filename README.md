@@ -18,6 +18,8 @@ curl -fsSL https://raw.githubusercontent.com/akrista/.akrista/master/install.ps1
 irm https://raw.githubusercontent.com/akrista/.akrista/master/install.ps1 | iex
 ```
 
+The installer links files instead of copying them, so Windows needs **Developer Mode** (Settings › System › For developers) or an elevated PowerShell. It checks this first and stops with instructions if symlinks cannot be created; pass `--allow-copy` (for example `uak --allow-copy`) to continue with copies that will not follow the repository.
+
 ---
 
 ## 🏛️ Repository Architecture
