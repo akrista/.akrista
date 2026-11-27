@@ -1050,7 +1050,7 @@ link_file "$CLAUDE_REPO_LOCAL" "$CLAUDE_DIR/settings.json" "claude settings.json
 
 MAGA_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/maga"
 mkdir -p "$MAGA_CONFIG_DIR"
-link_file "$DOTFILES_DIR/slop/maga/config.toml" "$MAGA_CONFIG_DIR/config.toml" "maga config.toml"
+link_file "$DOTFILES_DIR/slop/maga/settings.toml" "$MAGA_CONFIG_DIR/settings.toml" "maga settings.toml"
 
 OPENCODE_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
 mkdir -p "$OPENCODE_CONFIG_DIR"
@@ -1463,7 +1463,7 @@ try {
 
 $magaDir = Join-Path $HOME ".config\maga"
 New-Item -ItemType Directory -Path $magaDir -Force | Out-Null
-Link-File -SourcePath (Join-Path $dotfilesPath "slop/maga/config.toml") -TargetPath (Join-Path $magaDir "config.toml") -Name "maga config.toml"
+Link-File -SourcePath (Join-Path $dotfilesPath "slop/maga/settings.toml") -TargetPath (Join-Path $magaDir "settings.toml") -Name "maga settings.toml"
 
 $opencodeDir = Join-Path $HOME ".config\opencode"
 New-Item -ItemType Directory -Path $opencodeDir -Force | Out-Null

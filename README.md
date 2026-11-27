@@ -47,7 +47,7 @@ irm https://raw.githubusercontent.com/akrista/.akrista/master/install.ps1 | iex
 ├── slop/                        # Dedicated AI Agent Toolbelt & Skills Hub
 │   ├── claude/                  # Claude Code settings (settings.json)
 │   ├── opencode/                # OpenCode configuration (opencode.json, opencode.global.dat, tui.json, themes/)
-│   ├── maga/                    # Multi-agent harness MCP & plugin manager (config.toml)
+│   ├── maga/                    # Multi-agent harness MCP & plugin manager (settings.toml)
 │   ├── skills/                  # 🛠️ Handmade custom skills, one flat folder per skill (Tracked in Git)
 │   ├── guidelines/
 │   │   └── AGENTS.md            # 🧭 Single global guideline file, symlinked into every tool
@@ -66,7 +66,7 @@ To prevent private credentials (API keys, SSH hosts, proxy URLs, database connec
 
 1. **Templates in Git**: Clean `.example` files (`settings.json.example`, `.env.local.example`, `config.local.example`, `opencode.json.example`, `config.json.example`, `hooks.json.example`) are tracked in Git.
 2. **Local Active Files**: Real working files (`settings.json`, `.env.local`, `config.local`, `opencode.json`, `opencode.global.dat`, `config.json`, `hooks.json`) live directly inside `.akrista/config/` and `.akrista/slop/` but are **ignored by `.gitignore`**.
-3. **OS Symlinks**: System target paths (`~/.config/zed/settings.json`, `~/.config/maga/config.toml`, `~/.config/opencode/opencode.json`, `~/.config/opencode/tui.json`, `~/.config/opencode/themes`, `~/.claude/settings.json`, `~/.gemini/config/config.json`, `~/.gemini/config/hooks.json`, `~/.env.local`, `~/.ssh/config.local`) are symlinked directly to their centralized `.akrista` paths.
+3. **OS Symlinks**: System target paths (`~/.config/zed/settings.json`, `~/.config/maga/settings.toml`, `~/.config/opencode/opencode.json`, `~/.config/opencode/tui.json`, `~/.config/opencode/themes`, `~/.claude/settings.json`, `~/.gemini/config/config.json`, `~/.gemini/config/hooks.json`, `~/.env.local`, `~/.ssh/config.local`) are symlinked directly to their centralized `.akrista` paths.
 
 ---
 
@@ -76,7 +76,7 @@ The `slop/` module centralizes configurations for terminal-native and autonomous
 
 * **Claude Code (`slop/claude/`)**: Configured with custom marketplaces (`wakatime`, `ponytail`, `last30days-skill`), an optional custom `ANTHROPIC_BASE_URL` proxy, and dark fullscreen TUI.
 * **OpenCode (`slop/opencode/`)**: Configured with the gruvbox-transparent theme (`themes/`, selected in `tui.json`) and custom provider options.
-* **Maga (`slop/maga/`)**: General TUI and harness sync configuration (`config.toml`) for `maga`, which centrally manages MCP servers (`mcp.toml`) and plugins (`plugins.toml`) across Antigravity, Claude Code, Copilot, Grok, and OpenCode.
+* **Maga (`slop/maga/`)**: General TUI and harness sync configuration (`settings.toml`, portable; `maga` keeps `settings.local.toml`, `.env.local` and `secrets/` local and git-ignored) for `maga`, which centrally manages MCP servers (`mcp.toml`) and plugins (`plugins.toml`) across Antigravity, Claude Code, Copilot, Grok, and OpenCode.
 * **Pi Coding Agent (`slop/pi/`)**: Terminal-native coding agent configurations.
 * **Antigravity CLI (`slop/agy/`)**: Configured with user settings (`config.json`) and safe lifecycle hooks (`hooks.json`).
 
