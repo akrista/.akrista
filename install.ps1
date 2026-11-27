@@ -1452,15 +1452,7 @@ Initialize-RepoConfig `
     -Label "slop/claude/settings.json"
 Link-File -SourcePath $claudeRepoLocal -TargetPath $claudeSettingsTarget -Name "claude settings.json"
 
-# maga's own installer fetches the prebuilt release; if already installed it runs `maga --update`.
-Write-LogInfo "Installing/updating maga..."
-try {
-    $magaInstaller = [scriptblock]::Create((Invoke-RestMethod "https://raw.githubusercontent.com/akrista/maga/master/install.ps1"))
-    if ($Force) { & $magaInstaller --force } else { & $magaInstaller }
-} catch {
-    Write-LogWarning "maga installation failed: $($_.Exception.Message)"
-}
-
+# maga itself is installed by pwsh-pf on Windows; only its settings are linked here.
 $magaDir = Join-Path $HOME ".config\maga"
 New-Item -ItemType Directory -Path $magaDir -Force | Out-Null
 Link-File -SourcePath (Join-Path $dotfilesPath "slop/maga/settings.toml") -TargetPath (Join-Path $magaDir "settings.toml") -Name "maga settings.toml"
