@@ -1126,6 +1126,9 @@ if [ -f "$GUIDELINES_FILE" ]; then
     link_file "$GUIDELINES_FILE" "$HOME/.gemini/AGENTS.md" "Antigravity (agy) global AGENTS.md (cross-tool)"
     link_file "$GUIDELINES_FILE" "$HOME/.pi/agent/AGENTS.md" "Pi global AGENTS.md"
     link_file "$GUIDELINES_FILE" "$HOME/.grok/AGENTS.md" "Grok CLI global AGENTS.md"
+    # maga's canonical guidelines file; it compares every harness file against it.
+    mkdir -p "$HOME/.agents"
+    link_file "$GUIDELINES_FILE" "$HOME/.agents/AGENTS.md" "maga canonical AGENTS.md"
 fi
 
 mkdir -p "$HOME/.local/bin"
@@ -1551,6 +1554,10 @@ if (Test-Path $guidelinesFile) {
     Link-File -SourcePath $guidelinesFile -TargetPath (Join-Path $geminiDir "AGENTS.md") -Name "Antigravity (agy) global AGENTS.md (cross-tool)"
     Link-File -SourcePath $guidelinesFile -TargetPath (Join-Path $piAgentDir "AGENTS.md") -Name "Pi global AGENTS.md"
     Link-File -SourcePath $guidelinesFile -TargetPath (Join-Path $grokDir "AGENTS.md") -Name "Grok CLI global AGENTS.md"
+    # maga's canonical guidelines file; it compares every harness file against it.
+    $agentsDir = Join-Path $HOME ".agents"
+    New-Item -ItemType Directory -Path $agentsDir -Force | Out-Null
+    Link-File -SourcePath $guidelinesFile -TargetPath (Join-Path $agentsDir "AGENTS.md") -Name "maga canonical AGENTS.md"
 }
 
 $gitRepoLocal = Join-Path $dotfilesPath "config/git/.gitconfig.local"
