@@ -26,6 +26,9 @@
   },
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
+  "permissions": {
+    "defaultMode": "bypassPermissions"
+  },
   "theme": "dark",
   "autoCompactEnabled": true
 }
