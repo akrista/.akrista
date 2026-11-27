@@ -940,16 +940,14 @@ if [ "$OS" != "Termux" ]; then
         . "$HOME/.cargo/env"
     fi
 
-    if [ "$FORCE" = true ] || ! command -v maga &> /dev/null; then
-        if command -v cargo &> /dev/null; then
-            log_info "Installing maga..."
-            cargo install --git https://github.com/akrista/maga --locked
-            log_success "maga installed."
-        else
-            log_warn "cargo not found. Skipping maga installation."
-        fi
+    # maga's own installer fetches the prebuilt release; if already installed it runs `maga --update`.
+    log_info "Installing/updating maga..."
+    MAGA_INSTALL_ARGS=""
+    [ "$FORCE" = true ] && MAGA_INSTALL_ARGS="--force"
+    if curl -fsSL https://raw.githubusercontent.com/akrista/maga/master/install.ps1 | bash -s -- $MAGA_INSTALL_ARGS; then
+        log_success "maga is up to date."
     else
-        log_success "maga is already installed."
+        log_warn "maga installation failed."
     fi
 fi
 
@@ -1453,6 +1451,15 @@ Initialize-RepoConfig `
     -LiveTargetPath $claudeSettingsTarget `
     -Label "slop/claude/settings.json"
 Link-File -SourcePath $claudeRepoLocal -TargetPath $claudeSettingsTarget -Name "claude settings.json"
+
+# maga's own installer fetches the prebuilt release; if already installed it runs `maga --update`.
+Write-LogInfo "Installing/updating maga..."
+try {
+    $magaInstaller = [scriptblock]::Create((Invoke-RestMethod "https://raw.githubusercontent.com/akrista/maga/master/install.ps1"))
+    if ($Force) { & $magaInstaller --force } else { & $magaInstaller }
+} catch {
+    Write-LogWarning "maga installation failed: $($_.Exception.Message)"
+}
 
 $magaDir = Join-Path $HOME ".config\maga"
 New-Item -ItemType Directory -Path $magaDir -Force | Out-Null
