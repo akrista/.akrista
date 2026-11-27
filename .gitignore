@@ -17,3 +17,8 @@ slop/agy/hooks.json
 .pi
 .github/prompts
 .github/skills
+
+# maga: machine-specific files and secrets never leave the machine
+settings.local.toml
+secrets/
+*.bak
