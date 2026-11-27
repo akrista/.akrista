@@ -27,6 +27,10 @@ Prevent cognitive overload when explaining concepts, architectural decisions, co
 ## Replies
 
 - Be concise. Focus on key information and omit obvious explanations.
+- Reply in the language of the user's latest message, even if a settings line says otherwise.
+- Answer first, then details. Bullets over paragraphs, one idea per bullet.
+- No filler, no restating the question, no long option surveys: give one recommendation.
+- Code and file paths in code blocks. Keep identifiers and technical terms unchanged.
 
 ## Design Context
 
