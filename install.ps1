@@ -1065,7 +1065,6 @@ if [ ! -f "$OPENCODE_REPO_LOCAL" ]; then
     fi
 fi
 link_file "$OPENCODE_REPO_LOCAL" "$OPENCODE_CONFIG_DIR/opencode.json" "opencode opencode.json"
-link_file "$OPENCODE_REPO_LOCAL" "$OPENCODE_CONFIG_DIR/config.json" "opencode config.json"
 link_file "$DOTFILES_DIR/slop/opencode/tui.json" "$OPENCODE_CONFIG_DIR/tui.json" "opencode tui.json"
 link_file "$DOTFILES_DIR/slop/opencode/themes" "$OPENCODE_CONFIG_DIR/themes" "opencode themes"
 
@@ -1469,7 +1468,6 @@ Initialize-RepoConfig `
     -LiveTargetPath $opencodeTarget `
     -Label "slop/opencode/opencode.json"
 Link-File -SourcePath $opencodeRepoLocal -TargetPath $opencodeTarget -Name "opencode.json"
-Link-File -SourcePath $opencodeRepoLocal -TargetPath (Join-Path $opencodeDir "config.json") -Name "opencode config.json"
 Link-File -SourcePath (Join-Path $dotfilesPath "slop/opencode/tui.json") -TargetPath (Join-Path $opencodeDir "tui.json") -Name "opencode tui.json"
 Link-File -SourcePath (Join-Path $dotfilesPath "slop/opencode/themes") -TargetPath (Join-Path $opencodeDir "themes") -Name "opencode themes"
 
