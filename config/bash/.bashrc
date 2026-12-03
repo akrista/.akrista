@@ -196,3 +196,6 @@ else
   PS1='\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
 fi
 export PATH="$HOME/.dotnet:$PATH"
+alias laravel-cli="$HOME/.laravel/bin/laravel"
+
+. "$HOME/.config/laravel-cli/env.sh"
