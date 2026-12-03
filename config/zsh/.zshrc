@@ -48,7 +48,13 @@ export ZSH_DISABLE_COMPFIX="true"
 ZSH_THEME="robbyrussell"
 zstyle ':omz:update' mode disabled
 DISABLE_UNTRACKED_FILES_DIRTY="true"
-plugins=()
+# fzf (Ctrl+R history, Ctrl+T file picker) — fzf is installed by install.ps1
+# on Termux/Debian/Fedora; only enable the plugin when the binary exists.
+if command -v fzf >/dev/null 2>&1; then
+  plugins=('fzf')
+else
+  plugins=()
+fi
 
 typeset -U fpath
 [ -d "$HOME/.zsh/zsh-completions/src" ] && fpath=("$HOME/.zsh/zsh-completions/src" $fpath)
