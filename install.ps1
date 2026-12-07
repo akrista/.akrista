@@ -1448,7 +1448,7 @@ if ((Test-Path $firefoxDir) -and (Test-Path $ffProfilesIni)) {
 # PowerShell profile setup (pwsh-pf)
 # Use a local checkout so setup.ps1 can link the profile to it (git pull updates it, and local
 # commits take effect before a push). Reuse the checkout the profile already links to.
-$pwshPfDir = Join-Path $HOME "Projects\notakrista\pwsh-pf"
+$pwshPfDir = Join-Path $HOME "pwsh-pf"
 $profileItem = Get-Item -LiteralPath $PROFILE.CurrentUserCurrentHost -Force -ErrorAction SilentlyContinue
 if ($profileItem -and $profileItem.LinkType -eq 'SymbolicLink') {
     $linkedDir = Split-Path -Path @($profileItem.Target)[0] -Parent
@@ -1458,7 +1458,6 @@ if ($profileItem -and $profileItem.LinkType -eq 'SymbolicLink') {
 }
 if (-not (Test-Path -Path (Join-Path $pwshPfDir ".git"))) {
     Write-LogInfo "Cloning pwsh-pf repository..."
-    New-Item -ItemType Directory -Path (Split-Path $pwshPfDir -Parent) -Force | Out-Null
     git clone https://github.com/akrista/pwsh-pf $pwshPfDir
 } else {
     Write-LogInfo "pwsh-pf repository exists at $pwshPfDir. Pulling updates..."
