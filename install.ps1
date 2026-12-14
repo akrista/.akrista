@@ -157,20 +157,26 @@ link_file() {
 # Apps such as Claude Code, Zed, OpenCode and agy rewrite their own settings file and replace a symlink with a
 # regular file, so these files are only seeded from a template when missing and never linked or overwritten.
 # A legacy symlink left by an older install is turned into a regular file with the same content.
+replace_legacy_symlink() {
+    local live_file="$1"
+    local name="$2"
+
+    [ -L "$live_file" ] || return 0
+    if [ -e "$live_file" ]; then
+        log_info "Replacing legacy symlink for $name with a regular file (the app rewrites it)..."
+        local tmp_file
+        tmp_file="$(mktemp "$live_file.XXXXXX")" && cp -L "$live_file" "$tmp_file" && mv -f "$tmp_file" "$live_file"
+    else
+        rm -f "$live_file"
+    fi
+}
+
 seed_file() {
     local example_file="$1"
     local live_file="$2"
     local name="$3"
 
-    if [ -L "$live_file" ]; then
-        if [ -e "$live_file" ]; then
-            log_info "Replacing legacy symlink for $name with a regular file (the app rewrites it)..."
-            local tmp_file
-            tmp_file="$(mktemp "$live_file.XXXXXX")" && cp -L "$live_file" "$tmp_file" && mv -f "$tmp_file" "$live_file"
-        else
-            rm -f "$live_file"
-        fi
-    fi
+    replace_legacy_symlink "$live_file" "$name"
 
     if [ -e "$live_file" ]; then
         log_success "$name already exists; left untouched."
@@ -191,6 +197,7 @@ merge_json_base() {
     local live_file="$2"
     local name="$3"
 
+    replace_legacy_symlink "$live_file" "$name"
     if [ ! -e "$live_file" ]; then
         seed_file "$base_file" "$live_file" "$name"
         return
@@ -1375,9 +1382,8 @@ function Link-File {
 # Apps such as Claude Code, Zed, OpenCode and agy rewrite their own settings file and replace a symlink with a
 # regular file, so these files are only seeded from a template when missing and never linked or overwritten.
 # A legacy symlink left by an older install is turned into a regular file with the same content.
-function Initialize-AppConfig {
+function Remove-LegacySymlink {
     param (
-        [string]$ExamplePath,
         [string]$LivePath,
         [string]$Name
     )
@@ -1391,6 +1397,15 @@ function Initialize-AppConfig {
             [System.IO.File]::WriteAllBytes($LivePath, $legacyContent)
         }
     }
+}
+
+function Initialize-AppConfig {
+    param (
+        [string]$ExamplePath,
+        [string]$LivePath,
+        [string]$Name
+    )
+    Remove-LegacySymlink -LivePath $LivePath -Name $Name
     if (Test-Path -LiteralPath $LivePath) {
         Write-LogSuccess "$Name already exists; left untouched."
     } elseif (Test-Path -LiteralPath $ExamplePath) {
@@ -1424,6 +1439,7 @@ function Merge-AppConfigBase {
         [string]$LivePath,
         [string]$Name
     )
+    Remove-LegacySymlink -LivePath $LivePath -Name $Name
     if (-not (Test-Path -LiteralPath $LivePath)) {
         Initialize-AppConfig -ExamplePath $BasePath -LivePath $LivePath -Name $Name
         return
