@@ -66,10 +66,10 @@ The installer links files instead of copying them, so Windows needs **Developer 
 
 To prevent private credentials (API keys, SSH hosts, proxy URLs, database connection strings) from being tracked by Git while keeping everything organized in a single repository:
 
-1. **Templates in Git**: Clean `.example` files (`settings.json.example`, `.env.local.example`, `config.local.example`, `opencode.json.example`, `config.json.example`, `hooks.json.example`) are tracked in Git.
+1. **Templates in Git**: Clean `.example` files (`.env.local.example`, `config.local.example`, `opencode.json.example`, `config.json.example`, `hooks.json.example`) are tracked in Git.
 2. **Local Active Files**: Real working files (`settings.json`, `.env.local`, `config.local`, `opencode.json`, `opencode.global.dat`, `config.json`, `hooks.json`) live directly inside `.akrista/config/` and `.akrista/slop/` but are **ignored by `.gitignore`**.
 3. **OS Symlinks**: System target paths (`~/.config/maga/settings.toml`, `~/.config/opencode/tui.json`, `~/.config/opencode/themes`, `~/.gemini/config/hooks.json`, `~/.env.local`, `~/.ssh/config.local`) are symlinked directly to their centralized `.akrista` paths.
-   **App-owned settings are seeded, never linked**: `~/.config/zed/settings.json`, `~/.config/opencode/opencode.json`, `~/.claude/settings.json` and `~/.gemini/config/config.json` are rewritten by their apps (which replaces a symlink with a regular file), so the installer only copies the `.example` template when the file is missing and never overwrites it. Any backup it takes of a linked file is timestamped (`.bak-YYYYmmddHHMMSS`).
+   **App-owned settings are seeded, never linked**: `~/.config/zed/settings.json`, `~/.config/opencode/opencode.json`, `~/.claude/settings.json` and `~/.gemini/config/config.json` are rewritten by their apps (which replaces a symlink with a regular file), so the installer only copies the `.example` template when the file is missing and never overwrites it. Claude's `~/.claude/settings.json` additionally gets the shared keys of `slop/claude/settings.base.json` merged in on each run (a timestamped backup is taken only when something changes); `env`, plugins and any other key stay per-device. Any backup it takes of a linked file is timestamped (`.bak-YYYYmmddHHMMSS`).
 
 ---
 
