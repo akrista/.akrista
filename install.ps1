@@ -183,6 +183,42 @@ seed_file() {
     fi
 }
 
+# Enforces the shared keys of a tracked base file onto an app-owned JSON file. Only keys present in the base are
+# touched (objects merge recursively, base wins); everything else (env, secrets, per-device plugins) is kept.
+# The file is rewritten, after a timestamped backup, only when something actually changes.
+merge_json_base() {
+    local base_file="$1"
+    local live_file="$2"
+    local name="$3"
+
+    if [ ! -e "$live_file" ]; then
+        seed_file "$base_file" "$live_file" "$name"
+        return
+    fi
+    if ! command -v jq &> /dev/null; then
+        log_warn "jq not found; skipping shared-key merge for $name"
+        return
+    fi
+    if ! jq -e . "$live_file" &> /dev/null; then
+        log_warn "$name is not valid JSON; left untouched."
+        return
+    fi
+
+    local tmp_file
+    tmp_file="$(mktemp "$live_file.XXXXXX")" || return
+    jq -s '.[0] * .[1]' "$live_file" "$base_file" > "$tmp_file"
+    if [ "$(jq -S . "$tmp_file")" = "$(jq -S . "$live_file")" ]; then
+        rm -f "$tmp_file"
+        log_success "$name already matches the shared settings."
+    else
+        local backup="$live_file.bak-$(date +%Y%m%d%H%M%S)"
+        cp -p "$live_file" "$backup"
+        chmod 600 "$tmp_file"
+        mv -f "$tmp_file" "$live_file"
+        log_info "Applied shared settings to $name (backup: $backup)"
+    fi
+}
+
 pkg_is_installed() {
     if [ "$PACKAGER" = "pkg" ] || [ "$PACKAGER" = "apt" ]; then
         dpkg -s "$1" &> /dev/null
@@ -1060,7 +1096,7 @@ link_file "$DOTFILES_DIR/config/environment.d/10-path.conf" "$ENVIRONMENT_D_CONF
 
 CLAUDE_DIR="$HOME/.claude"
 mkdir -p "$CLAUDE_DIR"
-seed_file "$DOTFILES_DIR/slop/claude/settings.json.example" "$CLAUDE_DIR/settings.json" "claude settings.json"
+merge_json_base "$DOTFILES_DIR/slop/claude/settings.base.json" "$CLAUDE_DIR/settings.json" "claude settings.json"
 
 MAGA_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/maga"
 mkdir -p "$MAGA_CONFIG_DIR"
@@ -1365,6 +1401,50 @@ function Initialize-AppConfig {
     }
 }
 
+# Enforces the shared keys of a tracked base file onto an app-owned JSON file. Only keys present in the base are
+# touched (objects merge recursively, base wins); everything else (env, secrets, per-device plugins) is kept.
+# The file is rewritten, after a timestamped backup, only when something actually changes.
+function Merge-JsonInto {
+    param ($Live, $Base)
+    $changed = $false
+    foreach ($key in $Base.Keys) {
+        if ($Base[$key] -is [System.Collections.IDictionary] -and $Live[$key] -is [System.Collections.IDictionary]) {
+            if (Merge-JsonInto -Live $Live[$key] -Base $Base[$key]) { $changed = $true }
+        } elseif (-not $Live.Contains($key) -or ((ConvertTo-Json $Live[$key] -Depth 20 -Compress) -ne (ConvertTo-Json $Base[$key] -Depth 20 -Compress))) {
+            $Live[$key] = $Base[$key]
+            $changed = $true
+        }
+    }
+    return $changed
+}
+
+function Merge-AppConfigBase {
+    param (
+        [string]$BasePath,
+        [string]$LivePath,
+        [string]$Name
+    )
+    if (-not (Test-Path -LiteralPath $LivePath)) {
+        Initialize-AppConfig -ExamplePath $BasePath -LivePath $LivePath -Name $Name
+        return
+    }
+    try {
+        $live = Get-Content -LiteralPath $LivePath -Raw | ConvertFrom-Json -AsHashtable
+        $base = Get-Content -LiteralPath $BasePath -Raw | ConvertFrom-Json -AsHashtable
+    } catch {
+        Write-LogWarning "$Name is not valid JSON; left untouched."
+        return
+    }
+    if (Merge-JsonInto -Live $live -Base $base) {
+        $backup = "$LivePath.bak-$(Get-Date -Format 'yyyyMMddHHmmss')"
+        Copy-Item -LiteralPath $LivePath -Destination $backup
+        $live | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $LivePath -Encoding utf8
+        Write-LogInfo "Applied shared settings to $Name (backup: $backup)"
+    } else {
+        Write-LogSuccess "$Name already matches the shared settings."
+    }
+}
+
 function Initialize-RepoConfig {
     param (
         [string]$RepoLocalPath,
@@ -1505,7 +1585,7 @@ Link-File -SourcePath (Join-Path $dotfilesPath "config/zed/keymap.json") -Target
 
 $claudeDir = Join-Path $HOME ".claude"
 New-Item -ItemType Directory -Path $claudeDir -Force | Out-Null
-Initialize-AppConfig -ExamplePath (Join-Path $dotfilesPath "slop/claude/settings.json.example") -LivePath (Join-Path $claudeDir "settings.json") -Name "claude settings.json"
+Merge-AppConfigBase -BasePath (Join-Path $dotfilesPath "slop/claude/settings.base.json") -LivePath (Join-Path $claudeDir "settings.json") -Name "claude settings.json"
 
 # maga itself is installed by pwsh-pf on Windows; only its settings are linked here.
 $magaDir = Join-Path $HOME ".config\maga"

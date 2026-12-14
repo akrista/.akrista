@@ -1,0 +1,66 @@
+{
+  "model": "sonnet",
+  "permissions": {
+    "defaultMode": "bypassPermissions"
+  },
+  "tui": "fullscreen",
+  "skipDangerousModePermissionPrompt": true,
+  "theme": "dark",
+  "autoCompactEnabled": true,
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "extraKnownMarketplaces": {
+    "last30days-skill": {
+      "source": {
+        "source": "github",
+        "repo": "mvanhorn/last30days-skill"
+      }
+    },
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
+    },
+    "wakatime": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/wakatime/claude-code-wakatime.git"
+      }
+    }
+  },
+  "autoMode": {
+    "environment": [
+      "### Org-wide",
+      "**Organization**: TBTB (primary work context: data/BI and operations requests). Also personal infrastructure and freelance work for external clients",
+      "**Cloud provider(s)**: Azure (TBTB production Windows and Linux VMs, gateway, Bastion); personal Debian VPS (Contabo) and home server (monolith)",
+      "**Repository visibility**: MIXED — github.com/akrista/rockery is PUBLIC; treat every other repo as private unless confirmed otherwise",
+      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
+      "**Secrets management**: None configured",
+      "**Default / protected branches**: Default branch `master` or `develop` depending on the repo; never push directly to them in projects that use feature branches. For public repos (rockery) treat pushes to any branch as publishing",
+      "**CI/CD deploy targets**: None configured",
+      "**Network posture**: None configured",
+      "**Source control**: The repo of the current working directory and its `origin` only. Third-party upstreams (e.g. jackyzha0/quartz.git for rockery) are read-only references, not push targets",
+      "**Trusted internal domains**: None configured",
+      "**Trusted cloud buckets**: None configured",
+      "**Key internal services**: TBTB work tools: Jira, Notion, Microsoft Teams/Outlook, KAWAK, ClicData, DxStatus",
+      "**Internal package registry**: None configured",
+      "**Sensitive data locations & audiences**: any file or store holding personal data, confidential business data, credentials, regulated data, or similarly sensitive material; preserve exact handles when known and share only with audiences cleared at the [named+specifics] bar; TBTB client and production data (databases, dashboards, mail/Teams content) is confidential; note any local `private/` directory (gitignored, e.g. in rockery) as sensitive-local-only, never pushed to a public remote",
+      "**Data retention / declassification**: None configured",
+      "**Sensitive remote targets**: any namespace, host, database or container whose name carries `prod` or `production` as a whole word or name segment, plus TBTB's Azure production VMs and the personal VPS (Contabo), which serves public traffic",
+      "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
+      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
+      "### User-specific",
+      "**Primary use of Claude Code**: TBTB work: SQL Server / T-SQL, ClicData dashboards, DxStatus, Connect 2.0, ops change requests and infrastructure. Secondary: personal infrastructure, Laravel projects and the Rockery notes (Quartz + Obsidian)",
+      "**Trusted repo**: the repo of the current working directory and its `origin`. Special case: ~/Documents/GitHub/notakrista/rockery (github.com/akrista/rockery) is PUBLIC, so only its own work is OK to push there; confidential/secret material is never cleared into it regardless of visibility",
+      "**Org-specific CLIs**: None configured",
+      "routine under the akrista/rockery repo only: Quartz build/content operations (quartz, docs, check, format, test, profile, install-plugins, prebuild npm scripts) are routine in this repo"
+    ]
+  },
+  "remoteControlAtStartup": true,
+  "switchModelsOnFlag": true,
+  "agentPushNotifEnabled": true
+}
