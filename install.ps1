@@ -1229,6 +1229,14 @@ Include ~/.akrista/config/ssh/config
 EOF
     chmod 600 "$SSH_CONFIG_FILE"
     log_success "~/.ssh/config configured."
+elif ! grep -qxF "Include ~/.ssh/config.local" "$SSH_CONFIG_FILE"; then
+    log_info "Adding missing Includes to ~/.ssh/config..."
+    {
+        printf 'Include ~/.ssh/config.local\nInclude ~/.akrista/config/ssh/config\n'
+        cat "$SSH_CONFIG_FILE"
+    } > "$SSH_CONFIG_FILE.tmp" && mv "$SSH_CONFIG_FILE.tmp" "$SSH_CONFIG_FILE"
+    chmod 600 "$SSH_CONFIG_FILE"
+    log_success "~/.ssh/config now includes config.local."
 fi
 
 echo ""
