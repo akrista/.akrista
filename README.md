@@ -68,7 +68,8 @@ To prevent private credentials (API keys, SSH hosts, proxy URLs, database connec
 
 1. **Templates in Git**: Clean `.example` files (`settings.json.example`, `.env.local.example`, `config.local.example`, `opencode.json.example`, `config.json.example`, `hooks.json.example`) are tracked in Git.
 2. **Local Active Files**: Real working files (`settings.json`, `.env.local`, `config.local`, `opencode.json`, `opencode.global.dat`, `config.json`, `hooks.json`) live directly inside `.akrista/config/` and `.akrista/slop/` but are **ignored by `.gitignore`**.
-3. **OS Symlinks**: System target paths (`~/.config/zed/settings.json`, `~/.config/maga/settings.toml`, `~/.config/opencode/opencode.json`, `~/.config/opencode/tui.json`, `~/.config/opencode/themes`, `~/.claude/settings.json`, `~/.gemini/config/config.json`, `~/.gemini/config/hooks.json`, `~/.env.local`, `~/.ssh/config.local`) are symlinked directly to their centralized `.akrista` paths.
+3. **OS Symlinks**: System target paths (`~/.config/maga/settings.toml`, `~/.config/opencode/tui.json`, `~/.config/opencode/themes`, `~/.gemini/config/hooks.json`, `~/.env.local`, `~/.ssh/config.local`) are symlinked directly to their centralized `.akrista` paths.
+   **App-owned settings are seeded, never linked**: `~/.config/zed/settings.json`, `~/.config/opencode/opencode.json`, `~/.claude/settings.json` and `~/.gemini/config/config.json` are rewritten by their apps (which replaces a symlink with a regular file), so the installer only copies the `.example` template when the file is missing and never overwrites it. Any backup it takes of a linked file is timestamped (`.bak-YYYYmmddHHMMSS`).
 
 ---
 

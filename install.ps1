@@ -146,10 +146,40 @@ link_file() {
     else
         log_info "Creating symlink for $name..."
         if [ -e "$target_file" ] || [ -L "$target_file" ]; then
-            log_info "Backing up existing $target_file to $target_file.bak..."
-            mv "$target_file" "$target_file.bak"
+            local backup="$target_file.bak-$(date +%Y%m%d%H%M%S)"
+            log_info "Backing up existing $target_file to $backup..."
+            mv "$target_file" "$backup"
         fi
         ln -s "$source_file" "$target_file"
+    fi
+}
+
+# Apps such as Claude Code, Zed, OpenCode and agy rewrite their own settings file and replace a symlink with a
+# regular file, so these files are only seeded from a template when missing and never linked or overwritten.
+# A legacy symlink left by an older install is turned into a regular file with the same content.
+seed_file() {
+    local example_file="$1"
+    local live_file="$2"
+    local name="$3"
+
+    if [ -L "$live_file" ]; then
+        if [ -e "$live_file" ]; then
+            log_info "Replacing legacy symlink for $name with a regular file (the app rewrites it)..."
+            local tmp_file
+            tmp_file="$(mktemp "$live_file.XXXXXX")" && cp -L "$live_file" "$tmp_file" && mv -f "$tmp_file" "$live_file"
+        else
+            rm -f "$live_file"
+        fi
+    fi
+
+    if [ -e "$live_file" ]; then
+        log_success "$name already exists; left untouched."
+    elif [ -f "$example_file" ]; then
+        log_info "Seeding $name from template..."
+        cp "$example_file" "$live_file"
+        chmod 600 "$live_file"
+    else
+        log_warn "No template found for $name at $example_file"
     fi
 }
 
@@ -1021,15 +1051,7 @@ link_file "$DOTFILES_DIR/config/mise/config.toml" "$MISE_CONFIG_DIR/config.toml"
 
 ZED_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/zed"
 mkdir -p "$ZED_CONFIG_DIR"
-ZED_REPO_LOCAL="$DOTFILES_DIR/config/zed/settings.json"
-if [ ! -f "$ZED_REPO_LOCAL" ]; then
-    log_info "Initializing config/zed/settings.json from template..."
-    if [ -f "$DOTFILES_DIR/config/zed/settings.json.example" ]; then
-        cp "$DOTFILES_DIR/config/zed/settings.json.example" "$ZED_REPO_LOCAL"
-        chmod 600 "$ZED_REPO_LOCAL"
-    fi
-fi
-link_file "$ZED_REPO_LOCAL" "$ZED_CONFIG_DIR/settings.json" "zed settings.json"
+seed_file "$DOTFILES_DIR/config/zed/settings.json.example" "$ZED_CONFIG_DIR/settings.json" "zed settings.json"
 link_file "$DOTFILES_DIR/config/zed/keymap.json" "$ZED_CONFIG_DIR/keymap.json" "zed keymap.json"
 
 ENVIRONMENT_D_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/environment.d"
@@ -1038,15 +1060,7 @@ link_file "$DOTFILES_DIR/config/environment.d/10-path.conf" "$ENVIRONMENT_D_CONF
 
 CLAUDE_DIR="$HOME/.claude"
 mkdir -p "$CLAUDE_DIR"
-CLAUDE_REPO_LOCAL="$DOTFILES_DIR/slop/claude/settings.json"
-if [ ! -f "$CLAUDE_REPO_LOCAL" ]; then
-    log_info "Initializing slop/claude/settings.json from template..."
-    if [ -f "$DOTFILES_DIR/slop/claude/settings.json.example" ]; then
-        cp "$DOTFILES_DIR/slop/claude/settings.json.example" "$CLAUDE_REPO_LOCAL"
-        chmod 600 "$CLAUDE_REPO_LOCAL"
-    fi
-fi
-link_file "$CLAUDE_REPO_LOCAL" "$CLAUDE_DIR/settings.json" "claude settings.json"
+seed_file "$DOTFILES_DIR/slop/claude/settings.json.example" "$CLAUDE_DIR/settings.json" "claude settings.json"
 
 MAGA_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/maga"
 mkdir -p "$MAGA_CONFIG_DIR"
@@ -1054,44 +1068,21 @@ link_file "$DOTFILES_DIR/slop/maga/settings.toml" "$MAGA_CONFIG_DIR/settings.tom
 
 OPENCODE_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
 mkdir -p "$OPENCODE_CONFIG_DIR"
-OPENCODE_REPO_LOCAL="$DOTFILES_DIR/slop/opencode/opencode.json"
-if [ ! -f "$OPENCODE_REPO_LOCAL" ]; then
-    log_info "Initializing slop/opencode/opencode.json from template..."
-    if [ -f "$DOTFILES_DIR/slop/opencode/opencode.json.example" ]; then
-        cp "$DOTFILES_DIR/slop/opencode/opencode.json.example" "$OPENCODE_REPO_LOCAL"
-        chmod 600 "$OPENCODE_REPO_LOCAL"
-    fi
-fi
-link_file "$OPENCODE_REPO_LOCAL" "$OPENCODE_CONFIG_DIR/opencode.json" "opencode opencode.json"
+seed_file "$DOTFILES_DIR/slop/opencode/opencode.json.example" "$OPENCODE_CONFIG_DIR/opencode.json" "opencode opencode.json"
 link_file "$DOTFILES_DIR/slop/opencode/tui.json" "$OPENCODE_CONFIG_DIR/tui.json" "opencode tui.json"
 link_file "$DOTFILES_DIR/slop/opencode/themes" "$OPENCODE_CONFIG_DIR/themes" "opencode themes"
 
 OPENCODE_DESKTOP_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/ai.opencode.desktop"
 mkdir -p "$OPENCODE_DESKTOP_DIR"
-OPENCODE_DAT_LOCAL="$DOTFILES_DIR/slop/opencode/opencode.global.dat"
-if [ ! -f "$OPENCODE_DAT_LOCAL" ]; then
-    if [ -f "$DOTFILES_DIR/slop/opencode/opencode.global.dat.example" ]; then
-        cp "$DOTFILES_DIR/slop/opencode/opencode.global.dat.example" "$OPENCODE_DAT_LOCAL"
-    else
-        touch "$OPENCODE_DAT_LOCAL"
-    fi
-fi
-link_file "$OPENCODE_DAT_LOCAL" "$OPENCODE_DESKTOP_DIR/opencode.global.dat" "opencode desktop global.dat"
+seed_file "$DOTFILES_DIR/slop/opencode/opencode.global.dat.example" "$OPENCODE_DESKTOP_DIR/opencode.global.dat" "opencode desktop global.dat"
 
 GEMINI_CONFIG_DIR="$HOME/.gemini/config"
 mkdir -p "$GEMINI_CONFIG_DIR"
 
-AGY_CONFIG_LOCAL="$DOTFILES_DIR/slop/agy/config.json"
-if [ ! -f "$AGY_CONFIG_LOCAL" ]; then
-    log_info "Initializing slop/agy/config.json from template..."
-    if [ -f "$DOTFILES_DIR/slop/agy/config.json.example" ]; then
-        cp "$DOTFILES_DIR/slop/agy/config.json.example" "$AGY_CONFIG_LOCAL"
-        chmod 600 "$AGY_CONFIG_LOCAL"
-    fi
-fi
-link_file "$AGY_CONFIG_LOCAL" "$GEMINI_CONFIG_DIR/config.json" "antigravity config.json"
+AGY_CONFIG_EXAMPLE="$DOTFILES_DIR/slop/agy/config.json.example"
+seed_file "$AGY_CONFIG_EXAMPLE" "$GEMINI_CONFIG_DIR/config.json" "antigravity config.json"
 mkdir -p "$HOME/.gemini/antigravity-cli"
-link_file "$AGY_CONFIG_LOCAL" "$HOME/.gemini/antigravity-cli/config.json" "antigravity-cli config.json"
+seed_file "$AGY_CONFIG_EXAMPLE" "$HOME/.gemini/antigravity-cli/config.json" "antigravity-cli config.json"
 
 link_file "$DOTFILES_DIR/slop/skills-lock.json" "$HOME/skills-lock.json" "skills-lock.json"
 
@@ -1319,11 +1310,9 @@ function Link-File {
             }
 
             if (-not $alreadyLinked) {
-                Write-LogInfo "Backing up existing $TargetPath to $TargetPath.bak..."
-                if (Test-Path -LiteralPath "$TargetPath.bak") {
-                    Remove-Item -LiteralPath "$TargetPath.bak" -Recurse -Force
-                }
-                Move-Item -LiteralPath $TargetPath -Destination "$TargetPath.bak" -Force
+                $backupPath = "$TargetPath.bak-$(Get-Date -Format 'yyyyMMddHHmmss')"
+                Write-LogInfo "Backing up existing $TargetPath to $backupPath..."
+                Move-Item -LiteralPath $TargetPath -Destination $backupPath -Force
             }
         }
 
@@ -1344,6 +1333,35 @@ function Link-File {
                 Copy-Item -LiteralPath $sourceItem.FullName -Destination $TargetPath -Force -Recurse
             }
         }
+    }
+}
+
+# Apps such as Claude Code, Zed, OpenCode and agy rewrite their own settings file and replace a symlink with a
+# regular file, so these files are only seeded from a template when missing and never linked or overwritten.
+# A legacy symlink left by an older install is turned into a regular file with the same content.
+function Initialize-AppConfig {
+    param (
+        [string]$ExamplePath,
+        [string]$LivePath,
+        [string]$Name
+    )
+    $liveItem = Get-Item -LiteralPath $LivePath -Force -ErrorAction SilentlyContinue
+    if ($liveItem -and ($liveItem.Attributes -band [System.IO.FileAttributes]::ReparsePoint)) {
+        # A dangling link cannot be read; it is simply dropped and the file is seeded below.
+        $legacyContent = try { [System.IO.File]::ReadAllBytes($LivePath) } catch { $null }
+        Remove-Item -LiteralPath $LivePath -Force
+        if ($null -ne $legacyContent) {
+            Write-LogInfo "Replacing legacy symlink for $Name with a regular file (the app rewrites it)..."
+            [System.IO.File]::WriteAllBytes($LivePath, $legacyContent)
+        }
+    }
+    if (Test-Path -LiteralPath $LivePath) {
+        Write-LogSuccess "$Name already exists; left untouched."
+    } elseif (Test-Path -LiteralPath $ExamplePath) {
+        Write-LogInfo "Seeding $Name from template..."
+        Copy-Item -LiteralPath $ExamplePath -Destination $LivePath -Force
+    } else {
+        Write-LogWarning "No template found for $Name at $ExamplePath"
     }
 }
 
@@ -1482,26 +1500,12 @@ Link-File -SourcePath (Join-Path $dotfilesPath "config/zellij/config.kdl") -Targ
 
 $zedDir = Join-Path $env:APPDATA "Zed"
 New-Item -ItemType Directory -Path $zedDir -Force | Out-Null
-$zedRepoLocal = Join-Path $dotfilesPath "config/zed/settings.json"
-$zedTarget = Join-Path $zedDir "settings.json"
-Initialize-RepoConfig `
-    -RepoLocalPath $zedRepoLocal `
-    -ExamplePath (Join-Path $dotfilesPath "config/zed/settings.json.example") `
-    -LiveTargetPath $zedTarget `
-    -Label "config/zed/settings.json"
-Link-File -SourcePath $zedRepoLocal -TargetPath $zedTarget -Name "zed settings.json"
+Initialize-AppConfig -ExamplePath (Join-Path $dotfilesPath "config/zed/settings.json.example") -LivePath (Join-Path $zedDir "settings.json") -Name "zed settings.json"
 Link-File -SourcePath (Join-Path $dotfilesPath "config/zed/keymap.json") -TargetPath (Join-Path $zedDir "keymap.json") -Name "zed keymap.json"
 
 $claudeDir = Join-Path $HOME ".claude"
 New-Item -ItemType Directory -Path $claudeDir -Force | Out-Null
-$claudeRepoLocal = Join-Path $dotfilesPath "slop/claude/settings.json"
-$claudeSettingsTarget = Join-Path $claudeDir "settings.json"
-Initialize-RepoConfig `
-    -RepoLocalPath $claudeRepoLocal `
-    -ExamplePath (Join-Path $dotfilesPath "slop/claude/settings.json.example") `
-    -LiveTargetPath $claudeSettingsTarget `
-    -Label "slop/claude/settings.json"
-Link-File -SourcePath $claudeRepoLocal -TargetPath $claudeSettingsTarget -Name "claude settings.json"
+Initialize-AppConfig -ExamplePath (Join-Path $dotfilesPath "slop/claude/settings.json.example") -LivePath (Join-Path $claudeDir "settings.json") -Name "claude settings.json"
 
 # maga itself is installed by pwsh-pf on Windows; only its settings are linked here.
 $magaDir = Join-Path $HOME ".config\maga"
@@ -1510,44 +1514,23 @@ Link-File -SourcePath (Join-Path $dotfilesPath "slop/maga/settings.toml") -Targe
 
 $opencodeDir = Join-Path $HOME ".config\opencode"
 New-Item -ItemType Directory -Path $opencodeDir -Force | Out-Null
-$opencodeRepoLocal = Join-Path $dotfilesPath "slop/opencode/opencode.json"
-$opencodeTarget = Join-Path $opencodeDir "opencode.json"
-Initialize-RepoConfig `
-    -RepoLocalPath $opencodeRepoLocal `
-    -ExamplePath (Join-Path $dotfilesPath "slop/opencode/opencode.json.example") `
-    -LiveTargetPath $opencodeTarget `
-    -Label "slop/opencode/opencode.json"
-Link-File -SourcePath $opencodeRepoLocal -TargetPath $opencodeTarget -Name "opencode.json"
+Initialize-AppConfig -ExamplePath (Join-Path $dotfilesPath "slop/opencode/opencode.json.example") -LivePath (Join-Path $opencodeDir "opencode.json") -Name "opencode.json"
 Link-File -SourcePath (Join-Path $dotfilesPath "slop/opencode/tui.json") -TargetPath (Join-Path $opencodeDir "tui.json") -Name "opencode tui.json"
 Link-File -SourcePath (Join-Path $dotfilesPath "slop/opencode/themes") -TargetPath (Join-Path $opencodeDir "themes") -Name "opencode themes"
 
 $opencodeDesktopDir = Join-Path $env:APPDATA "ai.opencode.desktop"
 New-Item -ItemType Directory -Path $opencodeDesktopDir -Force | Out-Null
-$opencodeDatLocal = Join-Path $dotfilesPath "slop/opencode/opencode.global.dat"
-$opencodeDatTarget = Join-Path $opencodeDesktopDir "opencode.global.dat"
-Initialize-RepoConfig `
-    -RepoLocalPath $opencodeDatLocal `
-    -ExamplePath (Join-Path $dotfilesPath "slop/opencode/opencode.global.dat.example") `
-    -LiveTargetPath $opencodeDatTarget `
-    -Label "slop/opencode/opencode.global.dat" `
-    -AllowEmptyFallback
-Link-File -SourcePath $opencodeDatLocal -TargetPath $opencodeDatTarget -Name "opencode desktop global.dat"
+Initialize-AppConfig -ExamplePath (Join-Path $dotfilesPath "slop/opencode/opencode.global.dat.example") -LivePath (Join-Path $opencodeDesktopDir "opencode.global.dat") -Name "opencode desktop global.dat"
 
 $geminiConfigDir = Join-Path $HOME ".gemini\config"
 New-Item -ItemType Directory -Path $geminiConfigDir -Force | Out-Null
 
-$agyConfigLocal = Join-Path $dotfilesPath "slop/agy/config.json"
-$agyConfigTarget = Join-Path $geminiConfigDir "config.json"
-Initialize-RepoConfig `
-    -RepoLocalPath $agyConfigLocal `
-    -ExamplePath (Join-Path $dotfilesPath "slop/agy/config.json.example") `
-    -LiveTargetPath $agyConfigTarget `
-    -Label "slop/agy/config.json"
-Link-File -SourcePath $agyConfigLocal -TargetPath $agyConfigTarget -Name "antigravity config.json"
+$agyConfigExample = Join-Path $dotfilesPath "slop/agy/config.json.example"
+Initialize-AppConfig -ExamplePath $agyConfigExample -LivePath (Join-Path $geminiConfigDir "config.json") -Name "antigravity config.json"
 
 $agyCliDir = Join-Path $HOME ".gemini\antigravity-cli"
 New-Item -ItemType Directory -Path $agyCliDir -Force | Out-Null
-Link-File -SourcePath $agyConfigLocal -TargetPath (Join-Path $agyCliDir "config.json") -Name "antigravity-cli config.json"
+Initialize-AppConfig -ExamplePath $agyConfigExample -LivePath (Join-Path $agyCliDir "config.json") -Name "antigravity-cli config.json"
 
 $skillsLockLocal = Join-Path $dotfilesPath "slop/skills-lock.json"
 Link-File -SourcePath $skillsLockLocal -TargetPath (Join-Path $HOME "skills-lock.json") -Name "skills-lock.json"
