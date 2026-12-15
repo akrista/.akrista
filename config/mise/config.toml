@@ -1,5 +1,6 @@
 [tools]
 ruby = "3"
+go = "latest"
 
 [settings]
 experimental = true
