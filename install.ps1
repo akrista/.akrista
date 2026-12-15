@@ -325,7 +325,7 @@ install_termux_packages() {
     fi
 
     log_info "Installing development suite..."
-    pkg install -y proot-distro git curl wget neovim termux-api termux-services openssh zsh tree-sitter libllvm make ripgrep fd unzip gitui eza bat oh-my-posh tmux zig clang nnn fzf zoxide rust nodejs sqlite gh lua-language-server stylua dos2unix glibc-runner
+    pkg install -y proot-distro git curl wget neovim termux-api termux-services openssh zsh tree-sitter libllvm make ripgrep fd unzip gitui eza bat oh-my-posh tmux zig clang golang nnn fzf zoxide rust nodejs sqlite gh lua-language-server stylua dos2unix glibc-runner
 
     # Verify key utilities are functional and repair dependencies if broken
     if ! curl --version &>/dev/null || ! git --version &>/dev/null; then
@@ -775,6 +775,11 @@ if [ "$OS" != "Termux" ]; then
         log_info "Checking for mise updates..."
         MISE_BIN="$(command -v mise 2>/dev/null || echo "$HOME/.local/bin/mise")"
         "$MISE_BIN" self-update -y 2>/dev/null || true
+    fi
+    MISE_BIN="$(command -v mise 2>/dev/null || echo "$HOME/.local/bin/mise")"
+    if [ -x "$MISE_BIN" ]; then
+        log_info "Installing tools declared in the mise config..."
+        "$MISE_BIN" install -y || log_warn "Some mise tools could not be installed."
     fi
 
     # GitHub Copilot CLI
