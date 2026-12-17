@@ -142,7 +142,6 @@ fi
 command -v gdvm >/dev/null 2>&1 && command -v compdef >/dev/null 2>&1 && eval "$(gdvm completions zsh)"
 
 [ -d "$HOME/.pun/bin" ] && export PATH="$HOME/.pun/bin:$PATH"
-alias laravel-cli="$HOME/.laravel/bin/laravel"
 
 . "$HOME/.config/laravel-cli/env.sh"
 export ANDROID_HOME="$HOME/Android/Sdk"
