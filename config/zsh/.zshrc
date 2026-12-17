@@ -128,8 +128,6 @@ if command -v mise >/dev/null 2>&1; then
   eval "$(mise activate zsh)"
 fi
 
-# Lerd
-[ -d "$HOME/.local/share/lerd/bin" ] && export PATH="$HOME/.local/share/lerd/bin:$PATH"
 
 # bun completions
 [ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
@@ -147,3 +145,4 @@ command -v gdvm >/dev/null 2>&1 && command -v compdef >/dev/null 2>&1 && eval "$
 alias laravel-cli="$HOME/.laravel/bin/laravel"
 
 . "$HOME/.config/laravel-cli/env.sh"
+export ANDROID_HOME="$HOME/Android/Sdk"
