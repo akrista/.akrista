@@ -21,13 +21,6 @@
       "source": "buYoung/skills",
       "sourceType": "github"
     },
-    "bizkit-upgrade": {
-      "commit": "3765ebdbc36e2f3815986c8cae0e3fbb5b866759",
-      "computedHash": "bbbb2b835b8af573e7e2573cba83f49dfa3b84a5ee64d2f838035e490bb2baa8",
-      "skillPath": "slop/skills/bizkit-upgrade/SKILL.md",
-      "source": "akrista/.akrista",
-      "sourceType": "github"
-    },
     "code-review": {
       "commit": "c608cb303dea7e97152eabf84d8636644017ad91",
       "computedHash": "11963224104160f52818e5937b3ccc9db8984aeeff5ae77b21f1daf5d74a495e",
