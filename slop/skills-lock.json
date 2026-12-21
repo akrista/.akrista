@@ -161,27 +161,6 @@
       "source": "buYoung/skills",
       "sourceType": "github"
     },
-    "masonite-best-practices": {
-      "commit": "3765ebdbc36e2f3815986c8cae0e3fbb5b866759",
-      "computedHash": "806126071111a54d1620e5264fc12315637047b166ddfef40fc1e0410ac5257b",
-      "skillPath": "slop/skills/masonite-best-practices/SKILL.md",
-      "source": "akrista/.akrista",
-      "sourceType": "github"
-    },
-    "masonite-permission-development": {
-      "commit": "3765ebdbc36e2f3815986c8cae0e3fbb5b866759",
-      "computedHash": "e5654b22444506e5550724073fd5ae6b3d60630568425e5fb651e9011bbf4f0c",
-      "skillPath": "slop/skills/masonite-permission-development/SKILL.md",
-      "source": "akrista/.akrista",
-      "sourceType": "github"
-    },
-    "masonite-tailwindcss-development": {
-      "commit": "3765ebdbc36e2f3815986c8cae0e3fbb5b866759",
-      "computedHash": "366fefa22bf4e2ca03b90cb5ed57c8d0fb4918eee1fdda4e59e35083bb5b3334",
-      "skillPath": "slop/skills/masonite-tailwindcss-development/SKILL.md",
-      "source": "akrista/.akrista",
-      "sourceType": "github"
-    },
     "no-ai-slop": {
       "commit": "35e32ae45878148a6bd898572a9d15c96711affe",
       "computedHash": "7b310bfc03773882437ba07c195b62cf35894cd4e66b4f6befa75717624259fe",
