@@ -599,13 +599,22 @@ if (Install-Scoop) {
     Install-ScoopPackage -Name 'fd' | Out-Null
     Install-ScoopPackage -Name 'gitui' | Out-Null
     Install-ScoopPackage -Name 'fzf' | Out-Null
-    Install-ScoopPackage -Name 'yazi' | Out-Null
+    Install-ScoopPackage -Name 'pandoc' | Out-Null
     Install-ScoopPackage -Name 'eza' | Out-Null
 } else {
-    Write-Warning 'Scoop install failed. Skipping Scoop-based tools (zoxide, bat, gsudo, ripgrep, fd, gitui, fzf, yazi, eza).'
+    Write-Warning 'Scoop install failed. Skipping Scoop-based tools (zoxide, bat, gsudo, ripgrep, fd, gitui, fzf, pandoc, eza).'
 }
 
 Install-DeveloperRuntimes
+
+# Knowledge-base tooling used by the Rockery LLM wiki: qmd (local markdown search + MCP) and defuddle (web clipping).
+if (Test-Command bun) {
+    foreach ($pkg in '@tobilu/qmd', 'defuddle') {
+        Write-Host "Installing $pkg via Bun..."
+        bun add -g $pkg
+    }
+}
+
 Install-CliAgents -ForceInstall $Force
 
 Set-TelemetryOptOut
