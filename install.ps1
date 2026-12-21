@@ -1139,20 +1139,6 @@ if [ -f "$DOTFILES_DIR/slop/skills-lock.json" ] && command -v bunx &> /dev/null;
     (cd "$HOME" && bunx -y skills experimental_install 2>/dev/null || true)
 fi
 
-# Rockery knowledge base (opt-in): only when ROCKERY_DIR points at an existing clone, register it with qmd so
-# the qmd MCP server (registered by maga) can search it. Never clones anything.
-if [ -n "${ROCKERY_DIR:-}" ] && [ -d "$ROCKERY_DIR/content" ] && command -v qmd &> /dev/null; then
-    if ! qmd collection list 2>/dev/null | grep -q "^rockery "; then
-        log_info "Registering Rockery with qmd ($ROCKERY_DIR/content)..."
-        if qmd collection add "$ROCKERY_DIR/content" --name rockery --mask "**/*.md" > /dev/null 2>&1; then
-            log_info "Run 'qmd embed' once to enable semantic search."
-        else
-            log_warn "Could not register the Rockery collection with qmd."
-        fi
-    fi
-fi
-
-
 # Expose shared ~/.agents/skills copies to Antigravity and Gemini CLI.
 GEMINI_SKILLS_DIR="$GEMINI_CONFIG_DIR/skills"
 mkdir -p "$GEMINI_SKILLS_DIR"
@@ -1669,18 +1655,6 @@ if ((Test-Path $skillsLockLocal) -and (Get-Command bunx -ErrorAction SilentlyCon
         Pop-Location
     }
 }
-
-# Rockery knowledge base (opt-in): only when $env:ROCKERY_DIR points at an existing clone, register it with qmd so
-# the qmd MCP server (registered by maga) can search it. Never clones anything.
-if ($env:ROCKERY_DIR -and (Test-Path (Join-Path $env:ROCKERY_DIR "content")) -and (Get-Command qmd -ErrorAction SilentlyContinue)) {
-    if (-not ((qmd collection list 2>$null) -match "^rockery ")) {
-        Write-LogInfo "Registering Rockery with qmd ($env:ROCKERY_DIR\content)..."
-        qmd collection add (Join-Path $env:ROCKERY_DIR "content") --name rockery --mask "**/*.md" *> $null
-        if ($LASTEXITCODE -eq 0) { Write-LogInfo "Run 'qmd embed' once to enable semantic search." }
-        else { Write-LogWarning "Could not register the Rockery collection with qmd." }
-    }
-}
-
 
 # Expose shared ~/.agents/skills copies to Antigravity and Gemini CLI.
 $geminiSkillsDir = Join-Path $geminiConfigDir "skills"
