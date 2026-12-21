@@ -143,3 +143,7 @@ command -v gdvm >/dev/null 2>&1 && command -v compdef >/dev/null 2>&1 && eval "$
 
 [ -d "$HOME/.pun/bin" ] && export PATH="$HOME/.pun/bin:$PATH"
 export ANDROID_HOME="$HOME/Android/Sdk"
+
+
+# Lerd (completions already covered by the site-functions fpath + compinit above)
+[ -d "$HOME/.local/share/lerd/bin" ] && export PATH="$HOME/.local/share/lerd/bin:$PATH"
