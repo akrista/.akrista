@@ -211,38 +211,45 @@
       "sourceType": "github"
     },
     "rockery-daily-note": {
-      "commit": "3765ebdbc36e2f3815986c8cae0e3fbb5b866759",
+      "commit": "8880d5e497e687c110d0b05b318be8b8eadeadf0",
       "computedHash": "645809a26fcaefe658d07c62e81918e9726901fc34f3b06b97f1a6202e890198",
-      "skillPath": "slop/skills/rockery-daily-note/SKILL.md",
-      "source": "akrista/.akrista",
+      "skillPath": "content/skills/rockery-daily-note/SKILL.md",
+      "source": "akrista/rockery",
       "sourceType": "github"
     },
     "rockery-idea": {
-      "commit": "3765ebdbc36e2f3815986c8cae0e3fbb5b866759",
+      "commit": "8880d5e497e687c110d0b05b318be8b8eadeadf0",
       "computedHash": "3b7b49278c0a87680eaae87714816308c3d1d4b583641de7146292855b76431a",
-      "skillPath": "slop/skills/rockery-idea/SKILL.md",
-      "source": "akrista/.akrista",
+      "skillPath": "content/skills/rockery-idea/SKILL.md",
+      "source": "akrista/rockery",
       "sourceType": "github"
     },
     "rockery-project": {
-      "commit": "3765ebdbc36e2f3815986c8cae0e3fbb5b866759",
+      "commit": "8880d5e497e687c110d0b05b318be8b8eadeadf0",
       "computedHash": "a33c55bd0557130e774ebc8a42cb508d5cb6d7a9dbcc06042e6572dbb3e666d3",
-      "skillPath": "slop/skills/rockery-project/SKILL.md",
-      "source": "akrista/.akrista",
+      "skillPath": "content/skills/rockery-project/SKILL.md",
+      "source": "akrista/rockery",
       "sourceType": "github"
     },
     "rockery-task-manager": {
-      "commit": "3765ebdbc36e2f3815986c8cae0e3fbb5b866759",
+      "commit": "8880d5e497e687c110d0b05b318be8b8eadeadf0",
       "computedHash": "2cfede5cd6bbbd0a46fcae08d3dd1e76cf0b1127c5ba3d8d4f4beb14d0485e71",
-      "skillPath": "slop/skills/rockery-task-manager/SKILL.md",
-      "source": "akrista/.akrista",
+      "skillPath": "content/skills/rockery-task-manager/SKILL.md",
+      "source": "akrista/rockery",
       "sourceType": "github"
     },
     "rockery-topic": {
-      "commit": "3765ebdbc36e2f3815986c8cae0e3fbb5b866759",
-      "computedHash": "aceb33bd9014204bc45335bebdee95babeec8f3ca1dbc4105269c63fb865ee8d",
-      "skillPath": "slop/skills/rockery-topic/SKILL.md",
-      "source": "akrista/.akrista",
+      "commit": "8880d5e497e687c110d0b05b318be8b8eadeadf0",
+      "computedHash": "cb69a67475a9af9f2881028a4cafc8ae80a2894d1de4f93ea4f0ffbc73e0d051",
+      "skillPath": "content/skills/rockery-topic/SKILL.md",
+      "source": "akrista/rockery",
+      "sourceType": "github"
+    },
+    "rockery-wiki": {
+      "commit": "8880d5e497e687c110d0b05b318be8b8eadeadf0",
+      "computedHash": "cd5402aa69bf5195b35ba0b50d47bfb16c67e52797be0990be5f96e04bc94426",
+      "skillPath": "content/skills/rockery-wiki/SKILL.md",
+      "source": "akrista/rockery",
       "sourceType": "github"
     },
     "rossmann-voice": {
@@ -316,10 +323,10 @@
       "sourceType": "github"
     },
     "tiger-style": {
-      "commit": "3765ebdbc36e2f3815986c8cae0e3fbb5b866759",
+      "commit": "8880d5e497e687c110d0b05b318be8b8eadeadf0",
       "computedHash": "ec86831e12f6a2bfefae97b47b05b1c7b2efccd0ca26f6e6d45f37a637714026",
-      "skillPath": "slop/skills/tiger-style/SKILL.md",
-      "source": "akrista/.akrista",
+      "skillPath": "content/skills/tiger-style/SKILL.md",
+      "source": "akrista/rockery",
       "sourceType": "github"
     },
     "tui-design": {
