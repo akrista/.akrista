@@ -1139,19 +1139,10 @@ if [ -f "$DOTFILES_DIR/slop/skills-lock.json" ] && command -v bunx &> /dev/null;
     (cd "$HOME" && bunx -y skills experimental_install 2>/dev/null || true)
 fi
 
-# Uses $ROCKERY_DIR, then known clone locations, else clones the public repo (private notes are never in git).
-if command -v qmd &> /dev/null && command -v git &> /dev/null; then
-    ROCKERY_DIR="${ROCKERY_DIR:-}"
-    if [ -z "$ROCKERY_DIR" ]; then
-        for candidate in "$HOME/Documents/GitHub/notakrista/rockery" "$HOME/rockery"; do
-            if [ -d "$candidate/content" ]; then ROCKERY_DIR="$candidate"; break; fi
-        done
-    fi
-    if [ -z "$ROCKERY_DIR" ]; then
-        log_info "Cloning Rockery to $HOME/rockery..."
-        git clone https://github.com/akrista/rockery.git "$HOME/rockery" 2>/dev/null && ROCKERY_DIR="$HOME/rockery"
-    fi
-    if [ -n "$ROCKERY_DIR" ] && ! qmd collection list 2>/dev/null | grep -q "^rockery "; then
+# Rockery knowledge base (opt-in): only when ROCKERY_DIR points at an existing clone, register it with qmd so
+# the qmd MCP server (registered by maga) can search it. Never clones anything.
+if [ -n "${ROCKERY_DIR:-}" ] && [ -d "$ROCKERY_DIR/content" ] && command -v qmd &> /dev/null; then
+    if ! qmd collection list 2>/dev/null | grep -q "^rockery "; then
         log_info "Registering Rockery with qmd ($ROCKERY_DIR/content)..."
         if qmd collection add "$ROCKERY_DIR/content" --name rockery --mask "**/*.md" > /dev/null 2>&1; then
             log_info "Run 'qmd embed' once to enable semantic search."
@@ -1679,23 +1670,12 @@ if ((Test-Path $skillsLockLocal) -and (Get-Command bunx -ErrorAction SilentlyCon
     }
 }
 
-# Uses $env:ROCKERY_DIR, then known clone locations, else clones the public repo (private notes are never in git).
-if ((Get-Command qmd -ErrorAction SilentlyContinue) -and (Get-Command git -ErrorAction SilentlyContinue)) {
-    $rockeryDir = $env:ROCKERY_DIR
-    if (-not $rockeryDir) {
-        $rockeryDir = @(
-            (Join-Path $HOME "Documents\GitHub\notakrista\rockery"),
-            (Join-Path $HOME "rockery")
-        ) | Where-Object { Test-Path (Join-Path $_ "content") } | Select-Object -First 1
-    }
-    if (-not $rockeryDir) {
-        Write-LogInfo "Cloning Rockery to $HOME\rockery..."
-        git clone https://github.com/akrista/rockery.git (Join-Path $HOME "rockery") 2>$null
-        if ($LASTEXITCODE -eq 0) { $rockeryDir = Join-Path $HOME "rockery" }
-    }
-    if ($rockeryDir -and -not ((qmd collection list 2>$null) -match "^rockery ")) {
-        Write-LogInfo "Registering Rockery with qmd ($rockeryDir\content)..."
-        qmd collection add (Join-Path $rockeryDir "content") --name rockery --mask "**/*.md" *> $null
+# Rockery knowledge base (opt-in): only when $env:ROCKERY_DIR points at an existing clone, register it with qmd so
+# the qmd MCP server (registered by maga) can search it. Never clones anything.
+if ($env:ROCKERY_DIR -and (Test-Path (Join-Path $env:ROCKERY_DIR "content")) -and (Get-Command qmd -ErrorAction SilentlyContinue)) {
+    if (-not ((qmd collection list 2>$null) -match "^rockery ")) {
+        Write-LogInfo "Registering Rockery with qmd ($env:ROCKERY_DIR\content)..."
+        qmd collection add (Join-Path $env:ROCKERY_DIR "content") --name rockery --mask "**/*.md" *> $null
         if ($LASTEXITCODE -eq 0) { Write-LogInfo "Run 'qmd embed' once to enable semantic search." }
         else { Write-LogWarning "Could not register the Rockery collection with qmd." }
     }
