@@ -322,20 +322,6 @@
       "source": "akrista/.akrista",
       "sourceType": "github"
     },
-    "tsql-data-exploration": {
-      "commit": "3765ebdbc36e2f3815986c8cae0e3fbb5b866759",
-      "computedHash": "0971dc804fe1ecd26bb2b403c25737bfb7997bb96eee38b8aaf8e3c1b642785b",
-      "skillPath": "slop/skills/tsql-data-exploration/SKILL.md",
-      "source": "akrista/.akrista",
-      "sourceType": "github"
-    },
-    "tsql-development": {
-      "commit": "3765ebdbc36e2f3815986c8cae0e3fbb5b866759",
-      "computedHash": "bc4841d26475e9c25cbb170f026cbdc44993a8781c1d1ce37bbb015776c1d425",
-      "skillPath": "slop/skills/tsql-development/SKILL.md",
-      "source": "akrista/.akrista",
-      "sourceType": "github"
-    },
     "tui-design": {
       "commit": "03e76c06caa83f5c1c606cf28d46b92f6e129ef0",
       "computedHash": "c6f6cd2dc4a411950f7b85e9123f0ff0c11fddf3af48e2f07b6d7cfeb9f0b715",
