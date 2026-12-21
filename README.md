@@ -89,8 +89,8 @@ The `slop/` module centralizes configurations for terminal-native and autonomous
 
 There is a single mechanism for every skill, custom or community: the [`skills`](https://skills.sh) CLI and `slop/skills-lock.json`. There is no separate hand-symlinked path for skills you wrote yourself.
 
-1. **Custom Skills (`slop/skills/<skill-name>/`)**:
-   Your own hand-authored skills, tracked directly in Git as a flat `SKILL.md` folder per skill (e.g. `slop/skills/tsql-development/`). They're registered in `slop/skills-lock.json` exactly like a community skill, just sourced from this repo itself (`source: "Akrista/.akrista"`) instead of someone else's.
+1. **Custom Skills (published from Rockery)**:
+   Your own skills live in the [`akrista/rockery`](https://github.com/akrista/rockery) repo under `content/skills/`, so the LLM wiki and its agents see them as part of the vault. They are registered in `slop/skills-lock.json` like any community skill (`source: "akrista/rockery"`). Nothing hand-authored is tracked in this repo.
 2. **Community Skills**:
    `~/skills-lock.json` is symlinked to `~/.akrista/slop/skills-lock.json`. To add a new skill globally across all agents:
    ```bash
@@ -98,7 +98,7 @@ There is a single mechanism for every skill, custom or community: the [`skills`]
    ```
    To add one of this repo's own custom skills into an unrelated project:
    ```bash
-   bunx skills add Akrista/.akrista -s <skill-name> -a <agent>
+   bunx skills add akrista/rockery -s <skill-name> -a <agent>
    ```
    Installed skills are locked in `slop/skills-lock.json`.
 3. **Universal Deployment**:
