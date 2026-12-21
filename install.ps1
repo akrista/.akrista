@@ -1139,6 +1139,29 @@ if [ -f "$DOTFILES_DIR/slop/skills-lock.json" ] && command -v bunx &> /dev/null;
     (cd "$HOME" && bunx -y skills experimental_install 2>/dev/null || true)
 fi
 
+# Uses $ROCKERY_DIR, then known clone locations, else clones the public repo (private notes are never in git).
+if command -v qmd &> /dev/null && command -v git &> /dev/null; then
+    ROCKERY_DIR="${ROCKERY_DIR:-}"
+    if [ -z "$ROCKERY_DIR" ]; then
+        for candidate in "$HOME/Documents/GitHub/notakrista/rockery" "$HOME/rockery"; do
+            if [ -d "$candidate/content" ]; then ROCKERY_DIR="$candidate"; break; fi
+        done
+    fi
+    if [ -z "$ROCKERY_DIR" ]; then
+        log_info "Cloning Rockery to $HOME/rockery..."
+        git clone https://github.com/akrista/rockery.git "$HOME/rockery" 2>/dev/null && ROCKERY_DIR="$HOME/rockery"
+    fi
+    if [ -n "$ROCKERY_DIR" ] && ! qmd collection list 2>/dev/null | grep -q "^rockery "; then
+        log_info "Registering Rockery with qmd ($ROCKERY_DIR/content)..."
+        if qmd collection add "$ROCKERY_DIR/content" --name rockery --mask "**/*.md" > /dev/null 2>&1; then
+            log_info "Run 'qmd embed' once to enable semantic search."
+        else
+            log_warn "Could not register the Rockery collection with qmd."
+        fi
+    fi
+fi
+
+
 # Expose shared ~/.agents/skills copies to Antigravity and Gemini CLI.
 GEMINI_SKILLS_DIR="$GEMINI_CONFIG_DIR/skills"
 mkdir -p "$GEMINI_SKILLS_DIR"
@@ -1655,6 +1678,29 @@ if ((Test-Path $skillsLockLocal) -and (Get-Command bunx -ErrorAction SilentlyCon
         Pop-Location
     }
 }
+
+# Uses $env:ROCKERY_DIR, then known clone locations, else clones the public repo (private notes are never in git).
+if ((Get-Command qmd -ErrorAction SilentlyContinue) -and (Get-Command git -ErrorAction SilentlyContinue)) {
+    $rockeryDir = $env:ROCKERY_DIR
+    if (-not $rockeryDir) {
+        $rockeryDir = @(
+            (Join-Path $HOME "Documents\GitHub\notakrista\rockery"),
+            (Join-Path $HOME "rockery")
+        ) | Where-Object { Test-Path (Join-Path $_ "content") } | Select-Object -First 1
+    }
+    if (-not $rockeryDir) {
+        Write-LogInfo "Cloning Rockery to $HOME\rockery..."
+        git clone https://github.com/akrista/rockery.git (Join-Path $HOME "rockery") 2>$null
+        if ($LASTEXITCODE -eq 0) { $rockeryDir = Join-Path $HOME "rockery" }
+    }
+    if ($rockeryDir -and -not ((qmd collection list 2>$null) -match "^rockery ")) {
+        Write-LogInfo "Registering Rockery with qmd ($rockeryDir\content)..."
+        qmd collection add (Join-Path $rockeryDir "content") --name rockery --mask "**/*.md" *> $null
+        if ($LASTEXITCODE -eq 0) { Write-LogInfo "Run 'qmd embed' once to enable semantic search." }
+        else { Write-LogWarning "Could not register the Rockery collection with qmd." }
+    }
+}
+
 
 # Expose shared ~/.agents/skills copies to Antigravity and Gemini CLI.
 $geminiSkillsDir = Join-Path $geminiConfigDir "skills"
