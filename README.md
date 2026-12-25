@@ -37,6 +37,7 @@ The installer links files instead of copying them, so Windows needs **Developer 
 │   ├── mise/                    # Mise polyglot tool version manager config.toml
 │   ├── omp/                     # Oh My Posh lambdageneration theme
 │   ├── oxker/                   # Docker/Podman TUI container manager
+│   ├── pwsh/                    # PowerShell profile and Windows tool setup (profile is symlinked)
 │   ├── sqlite/                  # .sqliterc prompt & column formatting
 │   ├── ssh/                     # Modular OpenSSH Include configuration + config.local
 │   ├── sshd/                    # 99-hardening.conf server daemon security

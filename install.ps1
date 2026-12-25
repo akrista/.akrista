@@ -1572,27 +1572,9 @@ if ((Test-Path $firefoxDir) -and (Test-Path $ffProfilesIni)) {
     Write-LogWarning "No Firefox profile found. Skipping Firefox customization."
 }
 
-# PowerShell profile setup (pwsh-pf)
-# Use a local checkout so setup.ps1 can link the profile to it (git pull updates it, and local
-# commits take effect before a push). Reuse the checkout the profile already links to.
-$pwshPfDir = Join-Path $HOME "pwsh-pf"
-$profileItem = Get-Item -LiteralPath $PROFILE.CurrentUserCurrentHost -Force -ErrorAction SilentlyContinue
-if ($profileItem -and $profileItem.LinkType -eq 'SymbolicLink') {
-    $linkedDir = Split-Path -Path @($profileItem.Target)[0] -Parent
-    if (Test-Path -Path (Join-Path $linkedDir ".git")) {
-        $pwshPfDir = $linkedDir
-    }
-}
-if (-not (Test-Path -Path (Join-Path $pwshPfDir ".git"))) {
-    Write-LogInfo "Cloning pwsh-pf repository..."
-    git clone https://github.com/akrista/pwsh-pf $pwshPfDir
-} else {
-    Write-LogInfo "pwsh-pf repository exists at $pwshPfDir. Pulling updates..."
-    git -C $pwshPfDir pull
-}
-
-Write-LogInfo "Running pwsh-pf setup..."
-& (Join-Path $pwshPfDir "setup.ps1") @args
+# PowerShell profile and tools; setup.ps1 links $PROFILE to this checkout.
+Write-LogInfo "Running PowerShell setup..."
+& (Join-Path $dotfilesPath "config/pwsh/setup.ps1") @args
 
 # Configuration dotfiles
 Write-LogInfo "Linking configuration files..."
@@ -1616,7 +1598,7 @@ $claudeDir = Join-Path $HOME ".claude"
 New-Item -ItemType Directory -Path $claudeDir -Force | Out-Null
 Merge-AppConfigBase -BasePath (Join-Path $dotfilesPath "slop/claude/settings.base.json") -LivePath (Join-Path $claudeDir "settings.json") -Name "claude settings.json"
 
-# maga itself is installed by pwsh-pf on Windows; only its settings are linked here.
+# maga itself is installed by config/pwsh/setup.ps1 on Windows; only its settings are linked here.
 $magaDir = Join-Path $HOME ".config\maga"
 New-Item -ItemType Directory -Path $magaDir -Force | Out-Null
 Link-File -SourcePath (Join-Path $dotfilesPath "slop/maga/settings.toml") -TargetPath (Join-Path $magaDir "settings.toml") -Name "maga settings.toml"
