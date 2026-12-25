@@ -6,7 +6,7 @@
 ############                                                                                                         ############
 ############                DO NOT MODIFY THIS FILE. THIS FILE IS HASHED AND UPDATED AUTOMATICALLY.                  ############
 ############                    ANY CHANGES MADE TO THIS FILE WILL BE OVERWRITTEN BY COMMITS TO                      ############
-############                       https://github.com/akrista/pwsh-pf.git.                         ############
+############                       https://github.com/akrista/.akrista.git                         ############
 ############                                                                                                         ############
 #!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!#
 ############                                                                                                         ############
@@ -169,7 +169,7 @@ function Update-Profile {
         return $true
     }
 
-    $url = "$repo_root/pwsh-pf/master/Microsoft.PowerShell_profile.ps1"
+    $url = "$repo_root/.akrista/master/config/pwsh/Microsoft.PowerShell_profile.ps1"
     $target = $PROFILE.CurrentUserCurrentHost
     $tempFile = Join-Path $env:TEMP 'Microsoft.PowerShell_profile.ps1'
 
@@ -359,16 +359,10 @@ function uak {
         return
     }
 
-    # Linked profile: update it with git pull in the checkout it points to. A plain copy
-    # (standalone install) is refreshed by downloading it, as before.
+    # A linked profile was just updated by the pull above; a plain copy (standalone install)
+    # is refreshed by downloading it.
     $profileItem = Get-Item -LiteralPath $PROFILE.CurrentUserCurrentHost -Force -ErrorAction SilentlyContinue
-    $checkoutDir = if ($profileItem -and $profileItem.LinkType -eq 'SymbolicLink') {
-        Split-Path -Path @($profileItem.Target)[0] -Parent
-    }
-    if ($checkoutDir -and (Test-Path -Path (Join-Path $checkoutDir '.git'))) {
-        Write-Host "Updating pwsh-pf repository ($checkoutDir)..." -ForegroundColor Blue
-        git -C $checkoutDir pull
-    } else {
+    if (-not $profileItem -or $profileItem.LinkType -ne 'SymbolicLink') {
         Update-Profile | Out-Null
     }
 
@@ -939,7 +933,7 @@ PowerShell Profile Help
 Profile:
   Edit-Profile      Open the current user's all-hosts profile for editing.
   Invoke-Profile    Reload this profile in the current session.
-  uak               Pull .akrista & pwsh-pf updates and re-run install.ps1.
+  uak               Pull .akrista updates and re-run install.ps1.
   Update-Profile    Check for profile updates.
   Update-PowerShell Check for the latest PowerShell release and update with winget.
 

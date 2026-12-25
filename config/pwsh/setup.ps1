@@ -1,4 +1,4 @@
-$profileSourceUri = 'https://github.com/akrista/pwsh-pf/raw/master/Microsoft.PowerShell_profile.ps1'
+$profileSourceUri = 'https://raw.githubusercontent.com/akrista/.akrista/master/config/pwsh/Microsoft.PowerShell_profile.ps1'
 $themeSourceUri = 'https://raw.githubusercontent.com/akrista/.akrista/refs/heads/master/config/omp/lambdageneration.omp.json'
 $Force = $args -contains '--force' -or $args -contains '-f' -or $args -contains '-Force'
 $AllowCopy = $args -contains '--allow-copy' -or $args -contains '-AllowCopy'
@@ -622,7 +622,7 @@ Install-NerdFont | Out-Null
 
 Write-Host 'Setup completed. Restart PowerShell to load the profile.'
 
-# Standalone run: pwsh-pf works on its own. The author's dotfiles (.akrista: symlinked configs,
+# Standalone run: this script works on its own. The author's dotfiles (.akrista: symlinked configs,
 # guidelines, agent skills) are a separate, optional step and are never applied from here.
 if (-not (Test-Path -LiteralPath (Join-Path $HOME '.akrista\.git'))) {
     Write-Host 'Note: the .akrista dotfiles were not applied. This is optional; to apply them run:'
