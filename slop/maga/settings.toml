@@ -22,22 +22,27 @@ enabled = true
 interval_secs = 5
 
 [tools.antigravity]
+secrets_via_exec = true
 config_path = "~/.gemini/config/mcp_config.json"
 enabled = true
 
 [tools.claude]
+secrets_via_exec = true
 config_path = "~/.claude.json"
 enabled = true
 
 [tools.copilot]
+secrets_via_exec = true
 config_path = "~/.copilot/mcp-config.json"
 enabled = true
 
 [tools.grok]
+secrets_via_exec = true
 config_path = "~/.grok/config.toml"
 enabled = true
 
 [tools.opencode]
+secrets_via_exec = true
 config_path = "~/.config/opencode/opencode.json"
 enabled = true
 
