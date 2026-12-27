@@ -65,3 +65,8 @@ global = false
 [[skills]]
 source = "vercel-labs/agent-browser"
 names = ["agent-browser"]
+
+[[skills]]
+source = "akrista/maga"
+names = ["maga"]
+global = false
