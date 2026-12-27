@@ -6,7 +6,7 @@ Unified, cross-platform configuration hub and AI agent environment powering deve
 
 ## ⚡ Quick Installation
 
-A single polyglot installer (`install.ps1`) automatically bootstraps runtimes, packages, fonts, symlinks, and AI agent skills across operating systems:
+A single polyglot installer (`install.ps1`) bootstraps runtimes, packages, fonts, symlinks, app settings, and AI agent skills across operating systems:
 
 ### Linux / Termux (Bash)
 ```bash
@@ -19,6 +19,30 @@ irm https://raw.githubusercontent.com/akrista/.akrista/master/install.ps1 | iex
 ```
 
 The installer links files instead of copying them, so Windows needs **Developer Mode** (Settings › System › For developers) or an elevated PowerShell. It checks this first and stops with instructions if symlinks cannot be created; pass `--allow-copy` (for example `uak --allow-copy`) to continue with copies that will not follow the repository.
+
+### Components and preview
+
+With a terminal the installer asks which components to apply (Enter = all). Without one it applies all of them.
+
+| Component    | Covers                                                                            |
+| ------------ | --------------------------------------------------------------------------------- |
+| `packages`   | System packages, runtimes, fonts, CLI agents and tools                            |
+| `shell`      | Shell, git, terminal, editor (Neovim, Zed) and Firefox configuration              |
+| `guidelines` | The shared block in every agent's global guideline file                           |
+| `agents`     | Claude Code, OpenCode, Antigravity and maga settings                              |
+| `skills`     | Skills lockfile and agent skills                                                  |
+| `system`     | SSH, Docker, oxker, containers (on Debian/Fedora also sshd and `environment.d`)   |
+
+```bash
+./install.ps1 --only guidelines,agents    # Linux / Termux
+./install.ps1 --dry-run                   # list the files that would change, write nothing
+```
+```powershell
+.\install.ps1 -Only guidelines,agents    # Windows (--only works too)
+.\install.ps1 -DryRun                    # or --dry-run
+```
+
+A dry run needs an existing `~/.akrista` checkout, does not pull it, and does not preview package or skill installs. `--force` only reinstalls or updates tools; it never overwrites a configuration.
 
 ---
 
@@ -43,18 +67,18 @@ The installer links files instead of copying them, so Windows needs **Developer 
 │   ├── sshd/                    # 99-hardening.conf server daemon security
 │   ├── termux/                  # Android Termux customizations
 │   ├── tmux/                    # .tmux.conf + TPM plugins
-│   ├── zed/                     # Zed Editor settings.json template & MCP servers
+│   ├── zed/                     # Zed shared settings and keymap
 │   ├── zellij/                  # Zellij terminal workspace multiplexer
 │   └── zsh/                     # .zshrc, .zshenv, aliases, prompt, functions (uak)
 │
 ├── slop/                        # Dedicated AI Agent Toolbelt & Skills Hub
-│   ├── claude/                  # Claude Code settings (settings.json)
-│   ├── opencode/                # OpenCode configuration (opencode.json, opencode.global.dat, tui.json, themes/)
+│   ├── claude/                  # Claude Code shared settings
+│   ├── opencode/                # OpenCode configuration (opencode.base.json, cli.base.json, themes/)
 │   ├── maga/                    # Multi-agent harness MCP & plugin manager (settings.toml)
 │   ├── skills/                  # 🛠️ Handmade custom skills, one flat folder per skill (Tracked in Git)
 │   ├── guidelines/
-│   │   └── AGENTS.md            # 🧭 Single global guideline file, symlinked into every tool
-│   ├── agy/                     # Antigravity CLI configuration (config.json, hooks.json)
+│   │   └── AGENTS.md            # 🧭 Shared guidelines, written as a block into every tool
+│   ├── agy/                     # Antigravity CLI configuration (config.base.json)
 │   ├── pi/                      # Pi Coding Agent configurations
 │   └── skills-lock.json         # 🔒 Skills lockfile for custom and community skills
 │
@@ -63,14 +87,19 @@ The installer links files instead of copying them, so Windows needs **Developer 
 
 ---
 
-## 🔒 The Centralized Symlink Template Pattern
+## 🔒 What Gets Linked, Merged, or Seeded
 
-To prevent private credentials (API keys, SSH hosts, proxy URLs, database connection strings) from being tracked by Git while keeping everything organized in a single repository:
+* **Linked**: files only you edit (shell, git, tmux, maga, themes, keymaps, ...). An existing file is moved to a timestamped `.bak-YYYYmmddHHMMSS` first.
+* **Machine-local**: `config/git/.gitconfig.local`, `config/env/.env.local` and `config/ssh/config.local` are git-ignored, created once (from your existing file or the `.example`) and linked.
+* **Merged**: apps rewrite their own settings, so these receive only the keys of a small `*.base.json` file. Repo keys win, lists gain the missing entries, every other key stays per device, and a backup is taken only when something changes.
+  * `~/.claude/settings.json`
+  * `~/.gemini/config/config.json` and `~/.gemini/antigravity-cli/config.json`
+  * `~/.config/opencode/opencode.json` (or `.jsonc`) and `~/.config/opencode/cli.json`
+  * Zed `settings.json`
 
-1. **Templates in Git**: Clean `.example` files (`.env.local.example`, `config.local.example`, `opencode.json.example`, `config.json.example`, `hooks.json.example`) are tracked in Git.
-2. **Local Active Files**: Real working files (`settings.json`, `.env.local`, `config.local`, `opencode.json`, `opencode.global.dat`, `config.json`, `hooks.json`) live directly inside `.akrista/config/` and `.akrista/slop/` but are **ignored by `.gitignore`**.
-3. **OS Symlinks**: System target paths (`~/.config/maga/settings.toml`, `~/.config/opencode/tui.json`, `~/.config/opencode/themes`, `~/.gemini/config/hooks.json`, `~/.env.local`, `~/.ssh/config.local`) are symlinked directly to their centralized `.akrista` paths.
-   **App-owned settings are seeded, never linked**: `~/.config/zed/settings.json`, `~/.config/opencode/opencode.json`, `~/.claude/settings.json` and `~/.gemini/config/config.json` are rewritten by their apps (which replaces a symlink with a regular file), so the installer only copies the `.example` template when the file is missing and never overwrites it. Claude's `~/.claude/settings.json` additionally gets the shared keys of `slop/claude/settings.base.json` merged in on each run (a timestamped backup is taken only when something changes); `env`, plugins and any other key stay per-device. Any backup it takes of a linked file is timestamped (`.bak-YYYYmmddHHMMSS`).
+  JSONC is accepted. Comments are not kept when a file is rewritten (they remain in the backup), and a file that cannot be parsed is left untouched. The Bash installer needs `jq` for this.
+* **Guideline files** (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, Copilot instructions) are real files. Only the text between `<!-- akrista:start -->` and `<!-- akrista:end -->` is rewritten, so other tools can keep their own blocks. Symlinks from older installs are converted.
+* **Create-only**: Docker `daemon.json`, the oxker config and `~/.ssh/config` are created when missing. An existing SSH config only gains the two `Include` lines, after a backup.
 
 ---
 
@@ -79,10 +108,10 @@ To prevent private credentials (API keys, SSH hosts, proxy URLs, database connec
 The `slop/` module centralizes configurations for terminal-native and autonomous AI coding agents:
 
 * **Claude Code (`slop/claude/`)**: Configured with custom marketplaces (`wakatime`, `ponytail`, `last30days-skill`), an optional custom `ANTHROPIC_BASE_URL` proxy, and dark fullscreen TUI.
-* **OpenCode (`slop/opencode/`)**: Configured with the gruvbox-transparent theme (`themes/`, selected in `tui.json`) and custom provider options.
+* **OpenCode (`slop/opencode/`)**: Configured with the gruvbox-transparent theme (`themes/`, selected in the OpenCode v2 `cli.json`).
 * **Maga (`slop/maga/`)**: General TUI and harness sync configuration (`settings.toml`, portable; `maga` keeps `settings.local.toml`, `.env.local` and `secrets/` local and git-ignored) for `maga`, which centrally manages MCP servers (`mcp.toml`) and plugins (`plugins.toml`) across Antigravity, Claude Code, Copilot, Grok, and OpenCode.
 * **Pi Coding Agent (`slop/pi/`)**: Terminal-native coding agent configurations.
-* **Antigravity CLI (`slop/agy/`)**: Configured with user settings (`config.json`) and safe lifecycle hooks (`hooks.json`).
+* **Antigravity CLI (`slop/agy/`)**: Shared user settings (`config.base.json`); lifecycle hooks are documented in `slop/agy/README.md`.
 
 ---
 
@@ -107,7 +136,6 @@ There is a single mechanism for every skill, custom or community: the [`skills`]
    * **Universal Agent Skills**: `~/.agents/skills/` (read by Antigravity, OpenCode, Codex, Cursor)
    * **Claude Code Skills**: `~/.claude/skills/`
 
-The canonical `slop/guidelines/AGENTS.md` is linked into each agent's documented global
-instruction location. For GitHub Copilot CLI, that location is
-`~/.copilot/copilot-instructions.md`; the legacy `~/.copilot/AGENTS.md` link is retained
-for compatibility.
+The canonical `slop/guidelines/AGENTS.md` is written as a managed block into each agent's global
+instruction file. For GitHub Copilot CLI, that file is
+`~/.copilot/copilot-instructions.md`; the legacy `~/.copilot/AGENTS.md` is kept for compatibility.
