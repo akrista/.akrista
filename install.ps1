@@ -371,8 +371,8 @@ install_debian_ubuntu_packages() {
         fi
     fi
 
-    log_info "Enabling contrib repository in apt sources..."
-    if [ -f /etc/apt/sources.list ]; then
+    if [ "$ID" = "debian" ] && [ -f /etc/apt/sources.list ]; then
+        log_info "Enabling contrib repository in apt sources..."
         sudo sed -i 's/^deb \(.*\) main$/deb \1 main contrib non-free-firmware/' /etc/apt/sources.list
         sudo sed -i 's/^deb-src \(.*\) main$/deb-src \1 main contrib non-free-firmware/' /etc/apt/sources.list
     fi
@@ -381,7 +381,13 @@ install_debian_ubuntu_packages() {
     sudo apt update -y && sudo apt upgrade -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold"
 
     log_info "Installing development dependencies and CLI tools..."
-    sudo apt install -y make gcc ripgrep fd-find git xclip wl-clipboard curl wget unzip zip tar rsync jq socat lsof p7zip-full gnupg mosh axel zsh ssh bat sqlite3 zoxide fzf nnn clang tmux locales dos2unix btop adb || true
+    local dev_pkgs=(make gcc ripgrep fd-find git xclip wl-clipboard curl wget unzip zip tar rsync jq socat lsof p7zip-full gnupg mosh axel zsh ssh bat sqlite3 zoxide fzf nnn clang tmux locales dos2unix btop adb)
+    if ! sudo apt install -y "${dev_pkgs[@]}"; then
+        log_warn "Batch install failed. Installing packages one by one..."
+        for pkg in "${dev_pkgs[@]}"; do
+            sudo apt install -y "$pkg" || log_warn "Could not install $pkg."
+        done
+    fi
 
     for opt_pkg in tree-sitter-cli fastfetch scrcpy alacritty nala eza; do
         sudo apt install -y "$opt_pkg" 2>/dev/null || true
