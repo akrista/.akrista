@@ -591,6 +591,11 @@ Install-PSFzfModule | Out-Null
 
 if (Install-Scoop) {
     Update-SessionPath
+    # Adding a bucket needs git.
+    if (-not (Test-Command git)) {
+        Install-ScoopPackage -Name 'git' | Out-Null
+        Update-SessionPath
+    }
     scoop bucket add extras 2>$null | Out-Null
     Install-ScoopPackage -Name 'zoxide' | Out-Null
     Install-ScoopPackage -Name 'bat' | Out-Null

@@ -1485,6 +1485,19 @@ function Initialize-RepoConfig {
     }
 }
 
+# Git is needed by every clone below and is not part of Windows.
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+    if (Get-Command winget -ErrorAction SilentlyContinue) {
+        Write-LogInfo "Installing Git..."
+        winget install --id Git.Git --exact --source winget --accept-source-agreements --accept-package-agreements --silent
+        $env:PATH = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + $env:PATH
+    }
+    if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+        Write-LogError "Git is required. Install it from https://git-scm.com/download/win and run this again."
+        return
+    }
+}
+
 # Repositories
 $nvimConfigPath = Join-Path $env:LOCALAPPDATA "nvim"
 if (-not (Test-Path $nvimConfigPath)) {
@@ -1553,6 +1566,10 @@ if ((Test-Path $firefoxDir) -and (Test-Path $ffProfilesIni)) {
 
 # PowerShell profile and tools; setup.ps1 links $PROFILE to this checkout.
 Write-LogInfo "Running PowerShell setup..."
+# The default policy blocks script files, even when this installer arrived through `irm | iex`.
+if ((Get-ExecutionPolicy) -in 'Restricted', 'AllSigned') {
+    Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process -Force
+}
 & (Join-Path $dotfilesPath "config/pwsh/setup.ps1") @args
 
 # Configuration dotfiles
