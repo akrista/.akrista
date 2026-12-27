@@ -1,0 +1,59 @@
+# Skills catalog. global = false: saved for projects (`maga project add`), not installed globally.
+
+[[skills]]
+source = "Leonxlnx/taste-skill"
+names = ["design-taste-frontend"]
+global = false
+
+[[skills]]
+source = "akrista/rockery"
+names = ["rockery-daily-note", "rockery-idea", "rockery-project", "rockery-task-manager", "rockery-topic", "rockery-wiki", "tiger-style"]
+
+[[skills]]
+source = "buYoung/skills"
+names = ["agents-md-generator", "biz-opportunity-scout", "code-review", "code-security-audit", "delegated-review-loop", "document-writing", "iterative-self-review", "jetbrains-plugin-development", "jetbrains-vmoptions", "linear-issue-creator", "linear-issue-reviewer", "linear-issue-worker", "orchestration", "react-guide", "release-it", "system-prompt-creator", "task-brief-creator", "task-brief-creator-caveman", "typst-creator", "vite-guide"]
+global = false
+
+[[skills]]
+source = "bytebase/dbhub"
+names = ["dbhub", "explore", "setup"]
+
+[[skills]]
+source = "mvanhorn/last30days-skill"
+names = ["last30days"]
+global = false
+
+[[skills]]
+source = "obsidianmd/obsidian-skills"
+names = ["defuddle", "obsidian-markdown"]
+
+[[skills]]
+source = "pageton/tui-design-skill"
+names = ["tui-design"]
+global = false
+
+[[skills]]
+source = "pbakaus/impeccable"
+names = ["impeccable"]
+
+[[skills]]
+source = "realrossmanngroup/no_ai_slop_writing_rules"
+names = ["no-ai-slop", "rossmann-voice"]
+
+[[skills]]
+source = "shadcn/ui"
+names = ["shadcn"]
+global = false
+
+[[skills]]
+source = "supabase/agent-skills"
+names = ["supabase", "supabase-postgres-best-practices"]
+
+[[skills]]
+source = "supermemoryai/skills"
+names = ["svg-animations"]
+global = false
+
+[[skills]]
+source = "vercel-labs/agent-browser"
+names = ["agent-browser"]

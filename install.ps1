@@ -1113,6 +1113,7 @@ merge_json_base "$DOTFILES_DIR/slop/claude/settings.base.json" "$CLAUDE_DIR/sett
 MAGA_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/maga"
 mkdir -p "$MAGA_CONFIG_DIR"
 link_file "$DOTFILES_DIR/slop/maga/settings.toml" "$MAGA_CONFIG_DIR/settings.toml" "maga settings.toml"
+link_file "$DOTFILES_DIR/slop/maga/skills.toml" "$MAGA_CONFIG_DIR/skills.toml" "maga skills.toml"
 
 OPENCODE_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
 mkdir -p "$OPENCODE_CONFIG_DIR"
@@ -1602,6 +1603,7 @@ Merge-AppConfigBase -BasePath (Join-Path $dotfilesPath "slop/claude/settings.bas
 $magaDir = Join-Path $HOME ".config\maga"
 New-Item -ItemType Directory -Path $magaDir -Force | Out-Null
 Link-File -SourcePath (Join-Path $dotfilesPath "slop/maga/settings.toml") -TargetPath (Join-Path $magaDir "settings.toml") -Name "maga settings.toml"
+Link-File -SourcePath (Join-Path $dotfilesPath "slop/maga/skills.toml") -TargetPath (Join-Path $magaDir "skills.toml") -Name "maga skills.toml"
 
 $opencodeDir = Join-Path $HOME ".config\opencode"
 New-Item -ItemType Directory -Path $opencodeDir -Force | Out-Null
