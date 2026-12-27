@@ -7,7 +7,12 @@ global = false
 
 [[skills]]
 source = "akrista/rockery"
-names = ["rockery-daily-note", "rockery-idea", "rockery-project", "rockery-task-manager", "rockery-topic", "rockery-wiki", "tiger-style"]
+names = ["rockery-daily-note", "rockery-idea", "rockery-project", "rockery-task-manager", "rockery-topic", "rockery-wiki"]
+
+[[skills]]
+source = "akrista/rockery"
+names = ["tiger-style"]
+global = false
 
 [[skills]]
 source = "buYoung/skills"
@@ -17,6 +22,7 @@ global = false
 [[skills]]
 source = "bytebase/dbhub"
 names = ["dbhub", "explore", "setup"]
+global = false
 
 [[skills]]
 source = "mvanhorn/last30days-skill"
@@ -35,10 +41,11 @@ global = false
 [[skills]]
 source = "pbakaus/impeccable"
 names = ["impeccable"]
+global = false
 
 [[skills]]
 source = "realrossmanngroup/no_ai_slop_writing_rules"
-names = ["no-ai-slop", "rossmann-voice"]
+names = ["no-ai-slop"]
 
 [[skills]]
 source = "shadcn/ui"
@@ -48,6 +55,7 @@ global = false
 [[skills]]
 source = "supabase/agent-skills"
 names = ["supabase", "supabase-postgres-best-practices"]
+global = false
 
 [[skills]]
 source = "supermemoryai/skills"
