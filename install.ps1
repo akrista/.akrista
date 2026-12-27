@@ -455,44 +455,6 @@ install_debian_ubuntu_packages() {
     else
         log_info "GitHub CLI (gh) is already installed."
     fi
-
-    if [ -f "$DOTFILES_DIR/config/docker/daemon.json" ]; then
-        if command -v docker &> /dev/null || [ -d "/etc/docker" ]; then
-            log_info "Configuring Docker daemon..."
-            sudo mkdir -p /etc/docker
-            if [ ! -f /etc/docker/daemon.json ] || [ "$FORCE" = true ]; then
-                sudo cp "$DOTFILES_DIR/config/docker/daemon.json" /etc/docker/daemon.json
-                log_success "Docker daemon.json configured."
-            fi
-        fi
-    fi
-
-    if [ -f "$DOTFILES_DIR/config/sshd/99-hardening.conf" ]; then
-        if [ -d "/etc/ssh/sshd_config.d" ] || command -v sshd &> /dev/null; then
-            log_info "Deploying SSHD hardening configuration..."
-            sudo mkdir -p /etc/ssh/sshd_config.d
-            sudo cp "$DOTFILES_DIR/config/sshd/99-hardening.conf" /etc/ssh/sshd_config.d/99-hardening.conf
-            sudo chmod 644 /etc/ssh/sshd_config.d/99-hardening.conf
-
-            if sudo sshd -t 2>/dev/null; then
-                log_success "SSHD configuration validated."
-                if systemctl is-active --quiet ssh 2>/dev/null; then
-                    sudo systemctl reload ssh 2>/dev/null || true
-                fi
-            else
-                log_warn "SSHD configuration test failed. Reverting..."
-                sudo rm -f /etc/ssh/sshd_config.d/99-hardening.conf
-            fi
-        fi
-    fi
-
-    if [ -f "$DOTFILES_DIR/config/environment.d/10-path.conf" ]; then
-        if [ -d "/etc/environment.d" ]; then
-            log_info "Deploying system-wide environment.d configuration..."
-            sudo ln -sf "$DOTFILES_DIR/config/environment.d/10-path.conf" /etc/environment.d/10-path.conf
-            log_success "System-wide environment.d 10-path.conf configured."
-        fi
-    fi
 }
 
 install_fedora_packages() {
@@ -550,7 +512,19 @@ install_fedora_packages() {
     else
         log_info "Neovim is already installed."
     fi
+}
 
+install_arch_packages() {
+    log_info "Starting package installation for Arch Linux..."
+    log_warn "Arch Linux package list configuration placeholder."
+}
+
+install_alpine_packages() {
+    log_info "Starting package installation for Alpine..."
+    log_warn "Alpine package list configuration placeholder."
+}
+
+deploy_system_configs() {
     if [ -f "$DOTFILES_DIR/config/docker/daemon.json" ]; then
         if command -v docker &> /dev/null || [ -d "/etc/docker" ]; then
             log_info "Configuring Docker daemon..."
@@ -563,7 +537,10 @@ install_fedora_packages() {
     fi
 
     if [ -f "$DOTFILES_DIR/config/sshd/99-hardening.conf" ]; then
-        if [ -d "/etc/ssh/sshd_config.d" ] || command -v sshd &> /dev/null; then
+        if ! grep -qE '^[^#]*(ssh-|ecdsa-|sk-)' "$HOME/.ssh/authorized_keys" 2>/dev/null; then
+            # The hardening disables password logins: without a key it would lock you out.
+            log_warn "No public key in ~/.ssh/authorized_keys. Skipping SSHD hardening; add your key and run the installer again."
+        elif [ -d "/etc/ssh/sshd_config.d" ] || command -v sshd &> /dev/null; then
             log_info "Deploying SSHD hardening configuration..."
             sudo mkdir -p /etc/ssh/sshd_config.d
             sudo cp "$DOTFILES_DIR/config/sshd/99-hardening.conf" /etc/ssh/sshd_config.d/99-hardening.conf
@@ -590,16 +567,6 @@ install_fedora_packages() {
             log_success "System-wide environment.d 10-path.conf configured."
         fi
     fi
-}
-
-install_arch_packages() {
-    log_info "Starting package installation for Arch Linux..."
-    log_warn "Arch Linux package list configuration placeholder."
-}
-
-install_alpine_packages() {
-    log_info "Starting package installation for Alpine..."
-    log_warn "Alpine package list configuration placeholder."
 }
 
 case "$OS" in
@@ -653,6 +620,10 @@ else
     git clone https://github.com/akrista/.akrista "$DOTFILES_DIR"
 fi
 [ -d "$DOTFILES_DIR" ] && touch "$DOTFILES_DIR/.last_update_check" 2>/dev/null
+
+if [ "$OS" = "Debian/Ubuntu" ] || [ "$OS" = "Fedora" ]; then
+    deploy_system_configs
+fi
 
 FIREFOX_DIR="$HOME/Projects/notakrista/.firefox"
 if [ -d "$FIREFOX_DIR/.git" ]; then
