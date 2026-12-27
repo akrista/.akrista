@@ -25,7 +25,8 @@ log_info "Initializing setup..."
 FORCE=false
 DRY_RUN=false
 ONLY=""
-ALL_COMPONENTS="packages shell guidelines agents skills system"
+DEFAULT_COMPONENTS="packages shell guidelines agents skills system"
+ALL_COMPONENTS="$DEFAULT_COMPONENTS ssh-login"
 while [ $# -gt 0 ]; do
     case $1 in
         --force|-f)
@@ -45,10 +46,23 @@ done
 
 # curl | bash has no terminal on stdin, so ask on /dev/tty. Without a terminal everything is applied.
 if [ -z "$ONLY" ] && [ -t 1 ] && { : < /dev/tty; } 2>/dev/null; then
-    echo "Components: $ALL_COMPONENTS"
-    read -rp "Which ones to apply? (comma separated, Enter = all) " ONLY < /dev/tty
+    cat <<'MENU'
+What should I apply?
+  1) packages     tools, runtimes and fonts
+  2) shell        shell, git, terminal and editor files
+  3) guidelines   your block in the AI guideline files
+  4) agents       AI agent settings
+  5) skills       agent skills
+  6) system       SSH client, Docker, containers
+  7) ssh-login    key-only SSH logins: passwords OFF for every user (Debian/Fedora)
+MENU
+    read -rp "Numbers or names, comma separated (Enter = 1-6): " answer < /dev/tty
+    for item in $(echo "$answer" | tr ',' ' '); do
+        case $item in [1-7]) item=$(echo "$ALL_COMPONENTS" | cut -d' ' -f"$item") ;; esac
+        ONLY="$ONLY $item"
+    done
 fi
-COMPONENTS=" $(echo "${ONLY:-$ALL_COMPONENTS}" | tr ',' ' ') "
+COMPONENTS=" $(echo "${ONLY:-$DEFAULT_COMPONENTS}" | tr ',' ' ') "
 for component in $COMPONENTS; do
     case " $ALL_COMPONENTS " in
         *" $component "*) ;;
@@ -368,7 +382,7 @@ if [ "$PACKAGER" = "unknown" ] && want packages; then
     exit 1
 fi
 
-if [ "$PACKAGER" != "pkg" ] && { want packages || want system; }; then
+if [ "$PACKAGER" != "pkg" ] && { want packages || want system || want ssh-login; }; then
     if [ "$EUID" -eq 0 ] || [ "$(id -u)" -eq 0 ]; then
         if [ "$PACKAGER" = "apt" ]; then
             show_sudo_debian_remediation_message "root"
@@ -650,7 +664,7 @@ install_alpine_packages() {
 }
 
 deploy_system_configs() {
-    if [ -f "$DOTFILES_DIR/config/docker/daemon.json" ]; then
+    if want system && [ -f "$DOTFILES_DIR/config/docker/daemon.json" ]; then
         if command -v docker &> /dev/null || [ -d "/etc/docker" ]; then
             if [ -e /etc/docker/daemon.json ]; then
                 log_success "Docker daemon.json already exists; left untouched."
@@ -665,7 +679,7 @@ deploy_system_configs() {
         fi
     fi
 
-    if [ -f "$DOTFILES_DIR/config/sshd/99-hardening.conf" ]; then
+    if want ssh-login && [ -f "$DOTFILES_DIR/config/sshd/99-hardening.conf" ]; then
         if ! grep -qE '^[^#]*(ssh-|ecdsa-|sk-)' "$HOME/.ssh/authorized_keys" 2>/dev/null; then
             # The hardening disables password logins: without a key it would lock you out.
             log_warn "No public key in ~/.ssh/authorized_keys. Skipping SSHD hardening; add your key and run the installer again."
@@ -691,7 +705,7 @@ deploy_system_configs() {
         fi
     fi
 
-    if [ -f "$DOTFILES_DIR/config/environment.d/10-path.conf" ]; then
+    if want system && [ -f "$DOTFILES_DIR/config/environment.d/10-path.conf" ]; then
         if [ -d "/etc/environment.d" ] && [ "$DRY_RUN" = true ]; then
             log_info "Would link /etc/environment.d/10-path.conf"
         elif [ -d "/etc/environment.d" ]; then
@@ -764,7 +778,7 @@ else
 fi
 [ "$DRY_RUN" = false ] && [ -d "$DOTFILES_DIR" ] && touch "$DOTFILES_DIR/.last_update_check" 2>/dev/null
 
-if want system && { [ "$OS" = "Debian/Ubuntu" ] || [ "$OS" = "Fedora" ]; }; then
+if { want system || want ssh-login; } && { [ "$OS" = "Debian/Ubuntu" ] || [ "$OS" = "Fedora" ]; }; then
     deploy_system_configs
 fi
 
@@ -1430,7 +1444,9 @@ if ($Force) {
 $AllowCopy = $args -contains "--allow-copy"
 $DryRun = $args -contains "--dry-run" -or $args -contains "-DryRun"
 
-$allComponents = 'packages', 'shell', 'guidelines', 'agents', 'skills', 'system'
+$defaultComponents = 'packages', 'shell', 'guidelines', 'agents', 'skills', 'system'
+# ssh-login only exists on Linux; it is accepted here so the same -Only list works on both.
+$allComponents = $defaultComponents + 'ssh-login'
 $only = $null
 for ($i = 0; $i -lt $args.Count; $i++) {
     if ("$($args[$i])" -in '--only', '-Only') {
@@ -1443,14 +1459,25 @@ for ($i = 0; $i -lt $args.Count; $i++) {
 }
 if ($null -eq $only -and [Environment]::UserInteractive -and -not [Console]::IsInputRedirected) {
     try {
-        Write-Host "Components: $($allComponents -join ', ')"
-        $only = Read-Host "Which ones to apply? (comma separated, Enter = all)"
+        Write-Host @'
+What should I apply?
+  1) packages     tools, runtimes and fonts
+  2) shell        shell, git, terminal and editor files
+  3) guidelines   your block in the AI guideline files
+  4) agents       AI agent settings
+  5) skills       agent skills
+  6) system       SSH client, Docker, containers
+'@
+        $answer = Read-Host "Numbers or names, comma separated (Enter = all)"
+        $only = @($answer -split '[,\s]+' | ForEach-Object {
+            if ($_ -match '^[1-6]$') { $defaultComponents[[int]$_ - 1] } else { $_ }
+        }) -join ','
     } catch {
         Write-Verbose "No interactive prompt available: $_"
     }
 }
 $components = @("$only" -split '[,\s]+' | Where-Object { $_ })
-if (-not $components) { $components = $allComponents }
+if (-not $components) { $components = $defaultComponents }
 $unknown = @($components | Where-Object { $_ -notin $allComponents })
 if ($unknown) {
     Write-LogError "Unknown component '$($unknown -join ', ')'. Valid: $($allComponents -join ', ')"

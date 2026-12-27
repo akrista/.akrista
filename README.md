@@ -22,7 +22,7 @@ The installer links files instead of copying them, so Windows needs **Developer 
 
 ### Components and preview
 
-With a terminal the installer asks which components to apply (Enter = all). Without one it applies all of them.
+With a terminal the installer shows a menu before doing anything (Enter = everything except `ssh-login`). Without one it applies the same default.
 
 | Component    | Covers                                                                            |
 | ------------ | --------------------------------------------------------------------------------- |
@@ -31,7 +31,8 @@ With a terminal the installer asks which components to apply (Enter = all). With
 | `guidelines` | The shared block in every agent's global guideline file                           |
 | `agents`     | Claude Code, OpenCode, Antigravity and maga settings                              |
 | `skills`     | Skills lockfile and agent skills                                                  |
-| `system`     | SSH, Docker, oxker, containers (on Debian/Fedora also sshd and `environment.d`)   |
+| `system`     | SSH, Docker, oxker, containers (on Debian/Fedora also `environment.d`)   |
+| `ssh-login`  | Debian/Fedora only, never applied unless picked: key-only SSH logins for all users |
 
 ```bash
 ./install.ps1 --only guidelines,agents    # Linux / Termux
