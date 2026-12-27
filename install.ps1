@@ -1409,11 +1409,15 @@ function Initialize-AppConfig {
 function Merge-JsonInto {
     param ($Live, $Base)
     $changed = $false
-    foreach ($key in $Base.Keys) {
-        if ($Base[$key] -is [System.Collections.IDictionary] -and $Live[$key] -is [System.Collections.IDictionary]) {
-            if (Merge-JsonInto -Live $Live[$key] -Base $Base[$key]) { $changed = $true }
-        } elseif (-not $Live.Contains($key) -or ((ConvertTo-Json $Live[$key] -Depth 20 -Compress) -ne (ConvertTo-Json $Base[$key] -Depth 20 -Compress))) {
-            $Live[$key] = $Base[$key]
+    foreach ($property in $Base.PSObject.Properties) {
+        $current = $Live.PSObject.Properties[$property.Name]
+        if (-not $current) {
+            $Live | Add-Member -NotePropertyName $property.Name -NotePropertyValue $property.Value
+            $changed = $true
+        } elseif ($property.Value -is [System.Management.Automation.PSCustomObject] -and $current.Value -is [System.Management.Automation.PSCustomObject]) {
+            if (Merge-JsonInto -Live $current.Value -Base $property.Value) { $changed = $true }
+        } elseif ((ConvertTo-Json $current.Value -Depth 20 -Compress) -ne (ConvertTo-Json $property.Value -Depth 20 -Compress)) {
+            $current.Value = $property.Value
             $changed = $true
         }
     }
@@ -1432,8 +1436,9 @@ function Merge-AppConfigBase {
         return
     }
     try {
-        $live = Get-Content -LiteralPath $LivePath -Raw | ConvertFrom-Json -AsHashtable
-        $base = Get-Content -LiteralPath $BasePath -Raw | ConvertFrom-Json -AsHashtable
+        $live = Get-Content -LiteralPath $LivePath -Raw -Encoding utf8 | ConvertFrom-Json
+        $base = Get-Content -LiteralPath $BasePath -Raw -Encoding utf8 | ConvertFrom-Json
+        if ($live -isnot [System.Management.Automation.PSCustomObject]) { throw 'not a JSON object' }
     } catch {
         Write-LogWarning "$Name is not valid JSON; left untouched."
         return
@@ -1441,7 +1446,7 @@ function Merge-AppConfigBase {
     if (Merge-JsonInto -Live $live -Base $base) {
         $backup = "$LivePath.bak-$(Get-Date -Format 'yyyyMMddHHmmss')"
         Copy-Item -LiteralPath $LivePath -Destination $backup
-        $live | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $LivePath -Encoding utf8
+        [System.IO.File]::WriteAllText($LivePath, ($live | ConvertTo-Json -Depth 20), (New-Object System.Text.UTF8Encoding($false)))
         Write-LogInfo "Applied shared settings to $Name (backup: $backup)"
     } else {
         Write-LogSuccess "$Name already matches the shared settings."
