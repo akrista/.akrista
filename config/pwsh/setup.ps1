@@ -581,7 +581,10 @@ To continue anyway and accept a copy of the profile, pass --allow-copy. The one-
 Update-SessionPath
 
 $profilePath = $PROFILE.CurrentUserCurrentHost
-Install-Profile -SourceUri $profileSourceUri -ProfilePath $profilePath
+# The dotfiles installer passes --skip-profile when its shell component is not selected.
+if ($args -notcontains '--skip-profile') {
+    Install-Profile -SourceUri $profileSourceUri -ProfilePath $profilePath
+}
 if (-not (Test-Command oh-my-posh)) {
     Install-WinGetPackage -Id 'JanDeDobbeleer.OhMyPosh' -Name 'Oh My Posh' | Out-Null
 }
