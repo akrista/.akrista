@@ -1165,47 +1165,43 @@ if command -v tmux &> /dev/null && [ -d "$HOME/.tmux/plugins/tpm" ]; then
     find "$HOME/.tmux/plugins" -type f \( -name "*.tmux" -o -name "*.sh" \) -exec dos2unix {} +
 fi
 
-GIT_REPO_LOCAL="$DOTFILES_DIR/config/git/.gitconfig.local"
-if [ ! -f "$GIT_REPO_LOCAL" ]; then
-    log_info "Initializing config/git/.gitconfig.local from template..."
-    if [ -f "$DOTFILES_DIR/config/git/.gitconfig.local.example" ]; then
-        cp "$DOTFILES_DIR/config/git/.gitconfig.local.example" "$GIT_REPO_LOCAL"
+# Creates the machine-local file in the repository, from the one already in use when there is one.
+init_repo_local() {
+    local repo_file="$1"
+    local live_file="$2"
+    local name="${repo_file#"$DOTFILES_DIR/"}"
+
+    [ -f "$repo_file" ] && return
+    if [ -f "$live_file" ] && [ ! -L "$live_file" ]; then
+        log_info "Seeding $name from existing $live_file..."
+        cp "$live_file" "$repo_file"
+    elif [ -f "$repo_file.example" ]; then
+        log_info "Initializing $name from template..."
+        cp "$repo_file.example" "$repo_file"
     else
-        touch "$GIT_REPO_LOCAL"
+        touch "$repo_file"
     fi
-    chmod 600 "$GIT_REPO_LOCAL"
-fi
+    chmod 600 "$repo_file"
+}
+
+GIT_REPO_LOCAL="$DOTFILES_DIR/config/git/.gitconfig.local"
+init_repo_local "$GIT_REPO_LOCAL" "$HOME/.gitconfig.local"
 link_file "$GIT_REPO_LOCAL" "$HOME/.gitconfig.local" ".gitconfig.local"
 
 ENV_REPO_LOCAL="$DOTFILES_DIR/config/env/.env.local"
-if [ ! -f "$ENV_REPO_LOCAL" ]; then
-    log_info "Initializing config/env/.env.local from template..."
-    if [ -f "$DOTFILES_DIR/config/env/.env.local.example" ]; then
-        cp "$DOTFILES_DIR/config/env/.env.local.example" "$ENV_REPO_LOCAL"
-    else
-        touch "$ENV_REPO_LOCAL"
-    fi
-    chmod 600 "$ENV_REPO_LOCAL"
-fi
+init_repo_local "$ENV_REPO_LOCAL" "$HOME/.env.local"
 link_file "$ENV_REPO_LOCAL" "$HOME/.env.local" ".env.local"
 
 SSH_DIR="$HOME/.ssh"
 mkdir -p "$SSH_DIR" && chmod 700 "$SSH_DIR"
 SSH_REPO_LOCAL="$DOTFILES_DIR/config/ssh/config.local"
-if [ ! -f "$SSH_REPO_LOCAL" ]; then
-    log_info "Initializing config/ssh/config.local from template..."
-    if [ -f "$DOTFILES_DIR/config/ssh/config.local.example" ]; then
-        cp "$DOTFILES_DIR/config/ssh/config.local.example" "$SSH_REPO_LOCAL"
-    else
-        touch "$SSH_REPO_LOCAL"
-    fi
-    chmod 600 "$SSH_REPO_LOCAL"
-fi
+init_repo_local "$SSH_REPO_LOCAL" "$SSH_DIR/config.local"
 link_file "$SSH_REPO_LOCAL" "$SSH_DIR/config.local" ".ssh/config.local"
 
 SSH_CONFIG_FILE="$SSH_DIR/config"
 if [ "$FORCE" = true ] || [ ! -f "$SSH_CONFIG_FILE" ]; then
     log_info "Populating ~/.ssh/config..."
+    [ -f "$SSH_CONFIG_FILE" ] && cp -p "$SSH_CONFIG_FILE" "$SSH_CONFIG_FILE.bak-$(date +%Y%m%d%H%M%S)"
     cat << 'EOF' > "$SSH_CONFIG_FILE"
 Include ~/.ssh/config.local
 Include ~/.akrista/config/ssh/config
