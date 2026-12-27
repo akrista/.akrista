@@ -1693,12 +1693,24 @@ Initialize-RepoConfig `
 Link-File -SourcePath $sshRepoLocal -TargetPath $sshLocalTarget -Name ".ssh/config.local"
 
 $sshConfigFile = Join-Path $sshDir "config"
+# OpenSSH rejects a byte order mark, which Windows PowerShell adds with -Encoding utf8.
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+$sshIncludes = "Include ~/.ssh/config.local`nInclude ~/.akrista/config/ssh/config`n"
 if ($Force -or (-not (Test-Path $sshConfigFile))) {
     Write-LogInfo "Populating ~/.ssh/config..."
-    @"
-Include ~/.ssh/config.local
-Include ~/.akrista/config/ssh/config
-"@ | Out-File -FilePath $sshConfigFile -Encoding utf8
+    if (Test-Path $sshConfigFile) {
+        Copy-Item -LiteralPath $sshConfigFile -Destination "$sshConfigFile.bak-$(Get-Date -Format 'yyyyMMddHHmmss')"
+    }
+    [System.IO.File]::WriteAllText($sshConfigFile, $sshIncludes, $utf8NoBom)
+} else {
+    $sshExisting = [System.IO.File]::ReadAllText($sshConfigFile)
+    if ($sshExisting -notmatch '(?m)^Include ~/\.ssh/config\.local\r?$') {
+        Write-LogInfo "Adding missing Includes to ~/.ssh/config..."
+        [System.IO.File]::WriteAllText($sshConfigFile, $sshIncludes + $sshExisting, $utf8NoBom)
+    } elseif ([System.IO.File]::ReadAllBytes($sshConfigFile)[0] -eq 0xEF) {
+        Write-LogInfo "Removing the byte order mark from ~/.ssh/config..."
+        [System.IO.File]::WriteAllText($sshConfigFile, $sshExisting, $utf8NoBom)
+    }
 }
 
 Write-Host ""
