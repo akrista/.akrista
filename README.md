@@ -22,7 +22,7 @@ The installer links files instead of copying them, so Windows needs **Developer 
 
 ### Components and preview
 
-With a terminal the installer shows a menu before doing anything (Enter = everything except `ssh-login`). Without one it applies the same default.
+With a terminal the installer shows a checklist before doing anything (arrows move, space ticks, Enter applies; everything except `ssh-login` starts ticked). Without one it applies the same default.
 
 | Component    | Covers                                                                            |
 | ------------ | --------------------------------------------------------------------------------- |

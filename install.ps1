@@ -44,23 +44,48 @@ while [ $# -gt 0 ]; do
     shift
 done
 
-# curl | bash has no terminal on stdin, so ask on /dev/tty. Without a terminal everything is applied.
-if [ -z "$ONLY" ] && [ -t 1 ] && { : < /dev/tty; } 2>/dev/null; then
-    cat <<'MENU'
-What should I apply?
-  1) packages     tools, runtimes and fonts
-  2) shell        shell, git, terminal and editor files
-  3) guidelines   your block in the AI guideline files
-  4) agents       AI agent settings
-  5) skills       agent skills
-  6) system       SSH client, Docker, containers
-  7) ssh-login    key-only SSH logins: passwords OFF for every user (Debian/Fedora)
-MENU
-    read -rp "Numbers or names, comma separated (Enter = 1-6): " answer < /dev/tty
-    for item in $(echo "$answer" | tr ',' ' '); do
-        case $item in [1-7]) item=$(echo "$ALL_COMPONENTS" | cut -d' ' -f"$item") ;; esac
-        ONLY="$ONLY $item"
+# Checklist on the terminal: arrows move, space ticks, Enter applies.
+choose_components() {
+    local names=($ALL_COMPONENTS)
+    local labels=("tools, runtimes and fonts" "shell, git, terminal and editor files"
+        "your block in the AI guideline files" "AI agent settings" "agent skills"
+        "SSH client, Docker, containers" "key-only SSH logins: passwords OFF for every user (Debian/Fedora)")
+    local on=(1 1 1 1 1 1 0)
+    local cur=0 drawn=0 count=${#names[@]} i mark pointer key rest all
+    echo "What should I apply?  (arrows move, space ticks, a all/none, Enter applies, q quits)"
+    while :; do
+        [ "$drawn" = 1 ] && printf '\033[%dA' "$count"
+        drawn=1
+        for ((i = 0; i < count; i++)); do
+            mark=' '; [ "${on[i]}" = 1 ] && mark=x
+            pointer=' '; [ "$i" = "$cur" ] && pointer='>'
+            printf '\r\033[K%s [%s] %-11s %s\n' "$pointer" "$mark" "${names[i]}" "${labels[i]}"
+        done
+        IFS= read -rsn1 key < /dev/tty || exit 1
+        if [ "$key" = $'\033' ]; then
+            IFS= read -rsn2 -t 1 rest < /dev/tty
+            case $rest in *A) key=k ;; *B) key=j ;; esac
+        fi
+        case $key in
+            k) cur=$(((cur + count - 1) % count)) ;;
+            j) cur=$(((cur + 1) % count)) ;;
+            ' ') on[cur]=$((1 - on[cur])) ;;
+            a) # never ticks ssh-login: that one is always a deliberate choice
+                all=0; for ((i = 0; i < 6; i++)); do [ "${on[i]}" = 1 ] || all=1; done
+                for ((i = 0; i < 6; i++)); do on[i]=$all; done ;;
+            q) echo "Cancelled; nothing was changed."; exit 0 ;;
+            '') break ;;
+        esac
     done
+    for ((i = 0; i < count; i++)); do
+        [ "${on[i]}" = 1 ] && ONLY="$ONLY ${names[i]}"
+    done
+    [ -n "$ONLY" ] || { echo "Nothing selected; nothing was changed."; exit 0; }
+}
+
+# curl | bash has no terminal on stdin, so ask on /dev/tty. Without a terminal the default is applied.
+if [ -z "$ONLY" ] && [ -t 1 ] && { : < /dev/tty; } 2>/dev/null; then
+    choose_components
 fi
 COMPONENTS=" $(echo "${ONLY:-$DEFAULT_COMPONENTS}" | tr ',' ' ') "
 for component in $COMPONENTS; do
@@ -1457,21 +1482,39 @@ for ($i = 0; $i -lt $args.Count; $i++) {
         $only = @($args[$i + 1]) -join ','
     }
 }
+# Checklist: arrows move, space ticks, Enter applies. Returns the ticked names joined by commas, empty to cancel.
+function Select-Components {
+    $labels = 'tools, runtimes and fonts', 'shell, git, terminal and editor files',
+        'your block in the AI guideline files', 'AI agent settings', 'agent skills', 'SSH client, Docker, containers'
+    $on = @($true) * $defaultComponents.Count
+    $cur = 0
+    $drawn = $false
+    Write-Host 'What should I apply?  (arrows move, space ticks, a all/none, Enter applies, q quits)'
+    while ($true) {
+        if ($drawn) { [Console]::SetCursorPosition(0, [Console]::CursorTop - $on.Count) }
+        $drawn = $true
+        for ($i = 0; $i -lt $on.Count; $i++) {
+            Write-Host ('{0} [{1}] {2,-11} {3}' -f $(if ($i -eq $cur) { '>' } else { ' ' }), $(if ($on[$i]) { 'x' } else { ' ' }), $defaultComponents[$i], $labels[$i])
+        }
+        $key = [Console]::ReadKey($true)
+        switch ("$($key.Key)") {
+            { $_ -in 'UpArrow', 'K' } { $cur = ($cur + $on.Count - 1) % $on.Count }
+            { $_ -in 'DownArrow', 'J' } { $cur = ($cur + 1) % $on.Count }
+            'Spacebar' { $on[$cur] = -not $on[$cur] }
+            'A' { $all = $on -contains $false; $on = @($all) * $on.Count }
+            'Q' { return '' }
+            'Enter' { return (@(0..($on.Count - 1) | Where-Object { $on[$_] } | ForEach-Object { $defaultComponents[$_] }) -join ',') }
+        }
+    }
+}
+
 if ($null -eq $only -and [Environment]::UserInteractive -and -not [Console]::IsInputRedirected) {
     try {
-        Write-Host @'
-What should I apply?
-  1) packages     tools, runtimes and fonts
-  2) shell        shell, git, terminal and editor files
-  3) guidelines   your block in the AI guideline files
-  4) agents       AI agent settings
-  5) skills       agent skills
-  6) system       SSH client, Docker, containers
-'@
-        $answer = Read-Host "Numbers or names, comma separated (Enter = all)"
-        $only = @($answer -split '[,\s]+' | ForEach-Object {
-            if ($_ -match '^[1-6]$') { $defaultComponents[[int]$_ - 1] } else { $_ }
-        }) -join ','
+        $only = Select-Components
+        if (-not $only) {
+            Write-LogInfo "Nothing selected; nothing was changed."
+            return
+        }
     } catch {
         Write-Verbose "No interactive prompt available: $_"
     }
