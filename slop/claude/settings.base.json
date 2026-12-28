@@ -13,12 +13,6 @@
     "sessionUrl": false
   },
   "extraKnownMarketplaces": {
-    "last30days-skill": {
-      "source": {
-        "source": "github",
-        "repo": "mvanhorn/last30days-skill"
-      }
-    },
     "ponytail": {
       "source": {
         "source": "github",
@@ -34,5 +28,147 @@
   },
   "remoteControlAtStartup": true,
   "switchModelsOnFlag": true,
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "deniedMcpServers": [
+    {
+      "serverName": "claude.ai Claude Data"
+    },
+    {
+      "serverName": "claude.ai Claude Docs"
+    },
+    {
+      "serverName": "claude.ai Meetings"
+    },
+    {
+      "serverName": "claude.ai Coop"
+    },
+    {
+      "serverName": "claude.ai Plaud"
+    },
+    {
+      "serverName": "claude.ai ElevenLabs"
+    },
+    {
+      "serverName": "claude.ai Crecendy"
+    },
+    {
+      "serverName": "claude.ai Intuit QuickBooks"
+    },
+    {
+      "serverName": "claude.ai Supabase"
+    },
+    {
+      "serverName": "claude.ai Claude Academy"
+    },
+    {
+      "serverName": "claude.ai Google Slides"
+    },
+    {
+      "serverName": "claude.ai Google Sheets"
+    },
+    {
+      "serverName": "claude.ai Google Docs"
+    },
+    {
+      "serverName": "claude.ai Google Calendar"
+    },
+    {
+      "serverName": "claude.ai Gmail"
+    },
+    {
+      "serverName": "claude.ai Intercom"
+    },
+    {
+      "serverName": "claude.ai HubSpot"
+    },
+    {
+      "serverName": "claude.ai Box"
+    },
+    {
+      "serverName": "claude.ai Asana"
+    },
+    {
+      "serverName": "claude.ai Atlassian MCP"
+    },
+    {
+      "serverName": "claude.ai Shutterstock"
+    },
+    {
+      "serverName": "claude.ai Fonts"
+    },
+    {
+      "serverName": "claude.ai Rendley"
+    },
+    {
+      "serverName": "claude.ai Brandfetch"
+    },
+    {
+      "serverName": "claude.ai Mobbin"
+    },
+    {
+      "serverName": "claude.ai Whimsical"
+    },
+    {
+      "serverName": "claude.ai UX Pilot"
+    },
+    {
+      "serverName": "claude.ai HyperFrames by HeyGen"
+    },
+    {
+      "serverName": "claude.ai Clay"
+    },
+    {
+      "serverName": "claude.ai Atlassian Rovo"
+    },
+    {
+      "serverName": "claude.ai monday.com"
+    },
+    {
+      "serverName": "claude.ai Alegra"
+    },
+    {
+      "serverName": "claude.ai Intuit QuickBooks (2)"
+    },
+    {
+      "serverName": "claude.ai Zapier"
+    },
+    {
+      "serverName": "claude.ai Google Drive"
+    },
+    {
+      "serverName": "claude.ai Linear"
+    },
+    {
+      "serverName": "claude.ai Mermaid Chart"
+    },
+    {
+      "serverName": "claude.ai Canva"
+    },
+    {
+      "serverName": "claude.ai Smartsheet"
+    },
+    {
+      "serverName": "claude.ai Figma"
+    },
+    {
+      "serverName": "claude.ai Slack"
+    },
+    {
+      "serverName": "claude.ai Unsplash"
+    },
+    {
+      "serverName": "claude.ai Atlassian Rovo (2)"
+    },
+    {
+      "serverName": "claude.ai Atlassian Rovo (3)"
+    }
+  ],
+  "enabledPlugins": {
+    "laravel-boost@claude-plugins-official": false,
+    "data@synced": false,
+    "product-management@synced": false,
+    "engineering@synced": false,
+    "design@synced": false,
+    "pdf-viewer@synced": false
+  }
 }
