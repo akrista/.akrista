@@ -17,6 +17,17 @@
 - Create documentation files only when asked.
 - Always say what failed, what was skipped and what was not verified.
 
+## Dev environment
+
+Project files win over these defaults.
+
+- Commands must match the target OS and shell: PowerShell 7 on Windows, zsh on Linux.
+- Python: `uv`, never bare `python` or `pip`. JavaScript: `bun` over `npm`.
+- Packages: Scoop first on Windows; the distro's package manager first on Linux.
+- Containers: Podman on Linux desktops, Docker on Linux servers.
+- PHP: Herd on Windows, Lerd on Linux.
+- New programs: Rust for robust or complex ones, Go for small, quick ones.
+
 ## Git
 
 - Never commit secrets: `.env` files, keys, tokens or local agent settings.
