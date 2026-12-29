@@ -26,6 +26,8 @@ Project files win over these defaults.
 - Packages: Scoop first on Windows; the distro's package manager first on Linux.
 - Containers: Podman on Linux desktops, Docker on Linux servers.
 - PHP: Herd on Windows, Lerd on Linux.
+- SSH keys come from the Bitwarden agent on desktops; on `agent refused operation`, ask the user
+  to unlock or approve it.
 - New programs: Rust for robust or complex ones, Go for small, quick ones.
 
 ## Git
