@@ -1164,6 +1164,23 @@ else
     log_warn "Neither bun nor npm found. Skipping global packages."
 fi
 
+# Spec workflow (OpenSpec) and changelogs (git-cliff); only when missing.
+if [ "$OS" != "Termux" ]; then
+    for pair in openspec=@fission-ai/openspec git-cliff=git-cliff; do
+        cmd="${pair%%=*}"
+        pkg="${pair#*=}"
+        if command -v "$cmd" &> /dev/null; then
+            log_info "$cmd is already installed."
+        elif command -v bun &> /dev/null; then
+            bun add -g "$pkg" || log_warn "Could not install $cmd."
+        elif command -v npm &> /dev/null; then
+            npm i -g "$pkg" || log_warn "Could not install $cmd."
+        else
+            log_warn "Neither bun nor npm found. Skipping $cmd."
+        fi
+    done
+fi
+
 if [ "$OS" != "Termux" ]; then
     GROK_BIN=""
     if command -v grok &> /dev/null; then

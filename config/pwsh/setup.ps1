@@ -609,15 +609,17 @@ if (Install-Scoop) {
     Install-ScoopPackage -Name 'fzf' | Out-Null
     Install-ScoopPackage -Name 'pandoc' | Out-Null
     Install-ScoopPackage -Name 'eza' | Out-Null
+    Install-ScoopPackage -Name 'git-cliff' | Out-Null
 } else {
-    Write-Warning 'Scoop install failed. Skipping Scoop-based tools (zoxide, bat, gsudo, ripgrep, fd, gitui, fzf, pandoc, eza).'
+    Write-Warning 'Scoop install failed. Skipping Scoop-based tools (zoxide, bat, gsudo, ripgrep, fd, gitui, fzf, pandoc, eza, git-cliff).'
 }
 
 Install-DeveloperRuntimes
 
 # Knowledge-base tooling used by the Rockery LLM wiki: qmd (local markdown search + MCP) and defuddle (web clipping).
+# OpenSpec is the spec workflow CLI.
 if (Test-Command bun) {
-    foreach ($pkg in '@tobilu/qmd', 'defuddle') {
+    foreach ($pkg in '@tobilu/qmd', 'defuddle', '@fission-ai/openspec') {
         Write-Host "Installing $pkg via Bun..."
         bun add -g $pkg
     }
