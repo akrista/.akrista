@@ -25,7 +25,7 @@ log_info "Initializing setup..."
 FORCE=false
 DRY_RUN=false
 ONLY=""
-DEFAULT_COMPONENTS="packages shell guidelines agents skills system"
+DEFAULT_COMPONENTS="packages shell guidelines agents skills system firefox"
 ALL_COMPONENTS="$DEFAULT_COMPONENTS ssh-login"
 while [ $# -gt 0 ]; do
     case $1 in
@@ -49,8 +49,9 @@ choose_components() {
     local names=($ALL_COMPONENTS)
     local labels=("tools, runtimes and fonts" "shell, git, terminal and editor files"
         "your block in the AI guideline files" "AI agent settings" "agent skills"
-        "SSH client, Docker, containers" "key-only SSH logins: passwords OFF for every user (Debian/Fedora)")
-    local on=(1 1 1 1 1 1 0)
+        "SSH client, Docker, containers" "Firefox user.js and theme"
+        "key-only SSH logins: passwords OFF for every user (Debian/Fedora)")
+    local on=(1 1 1 1 1 1 1 0)
     local cur=0 drawn=0 count=${#names[@]} i mark pointer key rest all
     echo "What should I apply?  (arrows move, space ticks, a all/none, Enter applies, q quits)"
     while :; do
@@ -71,8 +72,8 @@ choose_components() {
             j) cur=$(((cur + 1) % count)) ;;
             ' ') on[cur]=$((1 - on[cur])) ;;
             a) # never ticks ssh-login: that one is always a deliberate choice
-                all=0; for ((i = 0; i < 6; i++)); do [ "${on[i]}" = 1 ] || all=1; done
-                for ((i = 0; i < 6; i++)); do on[i]=$all; done ;;
+                all=0; for ((i = 0; i < 7; i++)); do [ "${on[i]}" = 1 ] || all=1; done
+                for ((i = 0; i < 7; i++)); do on[i]=$all; done ;;
             q) echo "Cancelled; nothing was changed."; exit 0 ;;
             '') break ;;
         esac
@@ -807,8 +808,8 @@ if { want system || want ssh-login; } && { [ "$OS" = "Debian/Ubuntu" ] || [ "$OS
     deploy_system_configs
 fi
 
-FIREFOX_DIR="$HOME/Projects/notakrista/.firefox"
-if ! want shell; then
+FIREFOX_DIR="$HOME/.local/share/firefox-mod"
+if ! want firefox; then
     :
 elif [ "$DRY_RUN" = true ]; then
     log_info "Would clone or pull $FIREFOX_DIR"
@@ -830,7 +831,7 @@ fi
 # actually launches into (the profiles.ini [Install...] Default= entry),
 # not a hardcoded profile hash.
 FF_PROFILES_INI="$HOME/.mozilla/firefox/profiles.ini"
-if ! want shell; then
+if ! want firefox; then
     :
 elif [ -d "$FIREFOX_DIR" ] && [ -f "$FF_PROFILES_INI" ]; then
     FF_INSTALL_REL=$(awk -F= '/^\[Install/{flag=1; next} /^\[/{flag=0} flag && /^Default=/{print $2; exit}' "$FF_PROFILES_INI")
@@ -1486,7 +1487,7 @@ if ($Force) {
 $AllowCopy = $args -contains "--allow-copy"
 $DryRun = $args -contains "--dry-run" -or $args -contains "-DryRun"
 
-$defaultComponents = 'packages', 'shell', 'guidelines', 'agents', 'skills', 'system'
+$defaultComponents = 'packages', 'shell', 'guidelines', 'agents', 'skills', 'system', 'firefox'
 # ssh-login only exists on Linux; it is accepted here so the same -Only list works on both.
 $allComponents = $defaultComponents + 'ssh-login'
 $only = $null
@@ -1502,7 +1503,8 @@ for ($i = 0; $i -lt $args.Count; $i++) {
 # Checklist: arrows move, space ticks, Enter applies. Returns the ticked names joined by commas, empty to cancel.
 function Select-Components {
     $labels = 'tools, runtimes and fonts', 'shell, git, terminal and editor files',
-        'your block in the AI guideline files', 'AI agent settings', 'agent skills', 'SSH client, Docker, containers'
+        'your block in the AI guideline files', 'AI agent settings', 'agent skills', 'SSH client, Docker, containers',
+        'Firefox user.js and theme'
     $on = @($true) * $defaultComponents.Count
     $cur = 0
     $drawn = $false
@@ -1911,9 +1913,11 @@ if (-not $DryRun) {
     }
 }
 
-$firefoxDir = Join-Path $HOME "Projects\notakrista\.firefox"
+$firefoxDir = Join-Path $HOME ".local\share\firefox-mod"
 if ($components -contains 'shell') {
     Sync-Repository -Url "https://github.com/akrista/nvim" -Path (Join-Path $env:LOCALAPPDATA "nvim") -Branch akrista
+}
+if ($components -contains 'firefox') {
     Sync-Repository -Url "https://github.com/akrista/.firefox" -Path $firefoxDir -Branch akrista
 }
 
@@ -1921,8 +1925,8 @@ if ($components -contains 'shell') {
 # actually launches into (the profiles.ini [Install...] Default= entry),
 # not a hardcoded profile hash.
 $ffProfilesIni = Join-Path $env:APPDATA "Mozilla\Firefox\profiles.ini"
-if ($components -notcontains 'shell') {
-    Write-Verbose "Shell component not selected; Firefox customization skipped."
+if ($components -notcontains 'firefox') {
+    Write-Verbose "Firefox component not selected; Firefox customization skipped."
 } elseif ((Test-Path $firefoxDir) -and (Test-Path $ffProfilesIni)) {
     $ffInstallRel = $null
     $inInstallSection = $false

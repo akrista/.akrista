@@ -27,11 +27,12 @@ With a terminal the installer shows a checklist before doing anything (arrows mo
 | Component    | Covers                                                                            |
 | ------------ | --------------------------------------------------------------------------------- |
 | `packages`   | System packages, runtimes, fonts, CLI agents and tools                            |
-| `shell`      | Shell, git, terminal, editor (Neovim, Zed) and Firefox configuration              |
+| `shell`      | Shell, git, terminal, editor (Neovim, Zed) configuration                          |
 | `guidelines` | The shared block in every agent's global guideline file                           |
 | `agents`     | Claude Code, OpenCode, Antigravity and maga settings                              |
 | `skills`     | Skills lockfile and agent skills                                                  |
 | `system`     | SSH, Docker, oxker, containers (on Debian/Fedora also `environment.d`)   |
+| `firefox`    | Firefox `user.js` and theme, cloned to `~/.local/share/firefox-mod`               |
 | `ssh-login`  | Debian/Fedora only, never applied unless picked: key-only SSH logins for all users |
 
 ```bash
